@@ -1,0 +1,4 @@
+event_key,source,observed_at,region,lat,lon,magnitude_or_index,depth_km
+bad-001,csv_seismic,NOT-A-TIMESTAMP,Corrupt Sector Alpha,999.0,-420.5,-3.2,-15.0
+bad-002,csv_seismic,2026-99-99T99:99:99Z,Invalid Bounds Zone,145.2,210.4,-9.1,-4.0
+bad-003,csv_space,invalid-date,Orbital Anomaly,95.5,190.1,-1.5,-2.0

@@ -1,0 +1,3 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /bin/bash -c 'set -a && source /app/cron.env && set +a && /usr/local/bin/python /app/ingestor.py >> /proc/1/fd/1 2>> /proc/1/fd/2'

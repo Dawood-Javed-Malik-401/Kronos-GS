@@ -1,0 +1,6 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KRONOS-GS Logo">
+  <circle cx="16" cy="16" r="13" stroke="#38BDF8" stroke-width="1.75" stroke-dasharray="60 12"/>
+  <circle cx="16" cy="16" r="5" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#38BDF8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="25.5" cy="7.5" r="2" fill="#38BDF8"/>
+</svg>

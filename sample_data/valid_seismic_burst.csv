@@ -1,0 +1,26 @@
+event_key,source,observed_at,region,lat,lon,magnitude_or_index,depth_km
+csv-seis-001,csv_seismic,2026-12-08T08:02:14Z,"42 km E of Sendai, Japan",38.268,141.352,4.8,34.2
+csv-seis-002,csv_seismic,2026-12-08T08:05:41Z,"18 km NW of Ridgecrest, CA",35.741,-117.812,2.9,8.4
+csv-seis-003,csv_seismic,2026-12-08T08:09:19Z,"Kermadec Islands region",-29.412,-177.218,5.4,112.0
+csv-seis-004,csv_seismic,2026-12-08T08:12:55Z,"11 km S of Volcano, Hawaii",19.332,-155.224,2.1,5.1
+csv-seis-005,csv_seismic,2026-12-08T08:16:08Z,"Reykjanes Ridge, Iceland",63.841,-22.411,3.6,6.8
+csv-seis-006,csv_seismic,2026-12-08T08:19:47Z,"85 km SW of Coquimbo, Chile",-30.482,-71.924,5.1,41.5
+csv-seis-007,csv_seismic,2026-12-08T08:23:12Z,"Rat Islands, Aleutian Islands",51.624,178.412,4.2,28.9
+csv-seis-008,csv_seismic,2026-12-08T08:26:39Z,"29 km NNE of Hualien City, Taiwan",24.215,121.741,4.6,19.4
+csv-seis-009,csv_seismic,2026-12-08T08:30:04Z,"Southern Sumatra, Indonesia",-4.812,102.641,6.2,26.0
+csv-seis-010,csv_seismic,2026-12-08T08:33:28Z,"14 km WSW of Anchorage, Alaska",61.174,-150.142,3.1,44.7
+csv-seis-011,csv_seismic,2026-12-08T08:37:51Z,"Mindanao, Philippines",7.418,126.512,4.9,52.3
+csv-seis-012,csv_seismic,2026-12-08T08:41:16Z,"19 km E of Petropavlovsk-Kamchatsky",53.042,158.914,5.7,38.1
+csv-seis-013,csv_seismic,2026-12-08T08:44:02Z,"6 km SE of The Geysers, CA",38.742,-122.718,1.8,2.3
+csv-seis-014,csv_seismic,2026-12-08T08:47:33Z,"Vanuatu Islands",-15.814,167.219,4.5,148.6
+csv-seis-015,csv_seismic,2026-12-08T08:50:11Z,"Crete, Greece",35.118,25.412,3.8,22.1
+csv-seis-016,csv_seismic,2026-12-08T08:53:44Z,"62 km W of Ovalle, Chile",-30.619,-71.842,4.1,31.0
+csv-seis-017,csv_seismic,2026-12-08T08:56:29Z,"South Sandwich Islands region",-56.412,-26.814,5.3,64.2
+csv-seis-018,csv_seismic,2026-12-08T08:59:15Z,"24 km N of Santa Rosa, CA",38.651,-122.712,2.4,7.9
+csv-seis-019,csv_seismic,2026-12-08T09:02:48Z,"Banda Sea, Indonesia",-6.742,129.814,5.0,162.4
+csv-seis-020,csv_seismic,2026-12-08T09:05:19Z,"Kuril Islands",46.218,151.412,4.7,49.8
+csv-space-021,csv_space,2026-12-08T08:15:00Z,"High-Latitude Auroral Oval",68.200,19.400,4.3,0.0
+csv-space-022,csv_space,2026-12-08T08:30:00Z,"Sub-Auroral Sector (North Atlantic)",61.500,-24.100,5.3,0.0
+csv-space-023,csv_space,2026-12-08T08:45:00Z,"Polar Cap Magnetosphere",74.800,-52.000,6.0,0.0
+csv-space-024,csv_space,2026-12-08T09:00:00Z,"Global Geomagnetic Belt (G3 Storm)",65.000,0.000,7.3,0.0
+csv-space-025,csv_space,2026-12-08T09:05:00Z,"Mid-Latitude Ionosphere",48.500,-101.200,3.7,0.0

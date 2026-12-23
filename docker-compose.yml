@@ -1,0 +1,204 @@
+name: kronos-gs
+
+networks:
+  kronos-net:
+    driver: bridge
+
+volumes:
+  staging_data:
+  postgres_data:
+  prometheus_data:
+  grafana_data:
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kronos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kronos_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-kronos_gs}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - kronos-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kronos} -d ${POSTGRES_DB:-kronos_gs}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - kronos-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-kronos}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-kronos_secret}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./monitoring/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    networks:
+      - kronos-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  pushgateway:
+    image: prom/pushgateway:v1.9.0
+    restart: unless-stopped
+    ports:
+      - "9091:9091"
+    networks:
+      - kronos-net
+
+  ingestor:
+    build:
+      context: ./services/ingestor
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kronos}:${POSTGRES_PASSWORD:-kronos_secret}@postgres:5432/${POSTGRES_DB:-kronos_gs}
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-kronos}:${RABBITMQ_DEFAULT_PASS:-kronos_secret}@rabbitmq:5672/
+      PUSHGATEWAY_URL: http://pushgateway:9091
+      USGS_FEED_URL: ${USGS_FEED_URL:-https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson}
+      USGS_FALLBACK_URL: ${USGS_FALLBACK_URL:-https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson}
+      NOAA_KP_URL: ${NOAA_KP_URL:-https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json}
+      STAGING_DIR: /staging
+      INBOX_DIR: /inbox
+    volumes:
+      - staging_data:/staging
+      - ./inbox:/inbox
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      pushgateway:
+        condition: service_started
+    networks:
+      - kronos-net
+
+  worker:
+    build:
+      context: ./services/worker
+    restart: always
+    deploy:
+      replicas: 4
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kronos}:${POSTGRES_PASSWORD:-kronos_secret}@postgres:5432/${POSTGRES_DB:-kronos_gs}
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-kronos}:${RABBITMQ_DEFAULT_PASS:-kronos_secret}@rabbitmq:5672/
+      REDIS_URL: redis://redis:6379/0
+      STAGING_DIR: /staging
+      METRICS_PORT: "8001"
+      MAX_RETRIES: "3"
+    volumes:
+      - staging_data:/staging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - kronos-net
+
+  api:
+    build:
+      context: ./services/api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kronos}:${POSTGRES_PASSWORD:-kronos_secret}@postgres:5432/${POSTGRES_DB:-kronos_gs}
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-kronos}:${RABBITMQ_DEFAULT_PASS:-kronos_secret}@rabbitmq:5672/
+      REDIS_URL: redis://redis:6379/0
+      STAGING_DIR: /staging
+      INBOX_DIR: /inbox
+    ports:
+      - "8000:8000"
+    volumes:
+      - staging_data:/staging
+      - ./inbox:/inbox
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - kronos-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  kronos-ui:
+    build:
+      context: ./services/ui
+    restart: unless-stopped
+    ports:
+      - "${KRONOS_UI_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - kronos-net
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - rabbitmq
+      - pushgateway
+      - api
+    networks:
+      - kronos-net
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-kronos_admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: dark
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/kronos_health.json
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - kronos-net

@@ -1,0 +1,20 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Local standalone runtime & preview runner (excluded from repo)
+.local_runtime/
+local_dev_server.py
+
+# Runtime inbox files (preserve folder via .gitkeep)
+inbox/*.csv
+inbox/.processed/
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
