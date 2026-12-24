@@ -414,6 +414,14 @@ function initHazardMap() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w > 0 && h > 0) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.floor(w * dpr);
+      const targetH = Math.floor(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       ctx.clearRect(0, 0, w, h);
       const pulse = reduced ? 0.3 : (now % 2200) / 2200;
       const geoEvents = state.events.filter((e) => e.lat !== null && e.lat !== undefined && e.lon !== null && e.lon !== undefined).slice(0, 50);
