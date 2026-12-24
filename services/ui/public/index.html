@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=5" />
 </head>
 <body>
   <!-- 60-30-10 Telemetry Handshake Loader -->
@@ -36,8 +36,70 @@
     </div>
   </div>
 
+  <!-- Cinematic Full-Viewport Cover Page (Nano Banana 3D Earth + Solar Flare + Seismic Rings) -->
+  <section class="cover-page" id="cover-page" aria-label="KRONOS-GS Cover">
+    <div class="cover-backdrop" aria-hidden="true">
+      <img src="/assets/kronos-cover.jpg" alt="" class="cover-img" />
+      <div class="cover-scrim"></div>
+    </div>
+
+    <header class="cover-nav">
+      <div class="brand-row">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KRONOS-GS Logo">
+          <circle cx="16" cy="16" r="13" stroke="#F9572A" stroke-width="1.75" stroke-dasharray="60 12"/>
+          <circle cx="16" cy="16" r="5" stroke="#EDEDEE" stroke-width="1.5"/>
+          <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#F9572A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="25.5" cy="7.5" r="2" fill="#F9572A"/>
+        </svg>
+        <span class="brand-wordmark">KRONOS · GS</span>
+      </div>
+      <div class="cover-nav-right">
+        <span class="cover-live-badge"><span class="status-dot is-live"></span><span>Live telemetry stream</span></span>
+        <button type="button" class="btn btn-quiet" id="btn-cover-enter-top">Enter observatory</button>
+      </div>
+    </header>
+
+    <div class="cover-content">
+      <div class="cover-copy">
+        <div class="cover-eyebrow mono">USGS Seismic · NOAA SWPC · 4x RabbitMQ Workers</div>
+        <h1 class="cover-headline">Global seismic and space weather telemetry</h1>
+        <p class="cover-subhead">
+          Event-driven ingestion, raw staging, idempotent PostgreSQL storage, and real-time WebSocket streaming across Earth's tectonic belts and magnetosphere.
+        </p>
+        <div class="cover-actions">
+          <button type="button" class="btn btn-ember btn-lg" id="btn-cover-launch">
+            <span>Launch telemetry console</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="btn btn-quiet btn-lg" id="btn-cover-grafana">
+            <span>Open Grafana health</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cover-metrics">
+        <div class="cover-metric">
+          <span class="cover-metric-label">Verified records</span>
+          <span class="cover-metric-val mono" id="cover-stat-records">--</span>
+        </div>
+        <div class="cover-metric">
+          <span class="cover-metric-label">Peak seismic magnitude</span>
+          <span class="cover-metric-val mono" id="cover-stat-mag">--</span>
+        </div>
+        <div class="cover-metric">
+          <span class="cover-metric-label">Geomagnetic Kp-index</span>
+          <span class="cover-metric-val mono" id="cover-stat-kp">--</span>
+        </div>
+        <div class="cover-metric">
+          <span class="cover-metric-label">Active pipeline</span>
+          <span class="cover-metric-val mono">4 workers · live</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- App Shell (Reference 1: Fixed Left Sidebar + Fluid Main Canvas) -->
-  <div class="app-shell">
+  <div class="app-shell is-hidden" id="app-shell">
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="sidebar-top">
         <div class="brand-row">
@@ -61,6 +123,10 @@
         </div>
 
         <nav class="nav-list" role="tablist" aria-label="Views">
+          <button type="button" class="nav-item" id="btn-open-cover">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>
+            <span>Cover</span>
+          </button>
           <button type="button" class="nav-item is-active" data-view="dashboard" role="tab" aria-selected="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span>Dashboard</span>
@@ -175,7 +241,11 @@
                 <h1 class="card-title">Seismic &amp; orbital hazard map</h1>
                 <p class="card-sub" id="region-active-summary">Global · all monitored tectonic and orbital sectors</p>
               </div>
-              <div class="region-select-wrap">
+              <div class="map-header-controls">
+                <div class="segmented-mini" role="tablist" aria-label="Map projection mode">
+                  <button type="button" class="seg-mini is-active" data-mapmode="3d" role="tab" aria-selected="true">3D Earth</button>
+                  <button type="button" class="seg-mini" data-mapmode="2d" role="tab" aria-selected="false">2D Map</button>
+                </div>
                 <label for="region-select" class="sr-only">Focus region</label>
                 <select id="region-select" class="select-control">
                   <option value="all">Global (All sectors)</option>
@@ -571,6 +641,6 @@
   <!-- Zero-Shift Floating Toast -->
   <div class="toast-slot" id="toast-slot" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/app.js?v=4"></script>
+  <script type="module" src="/app.js?v=5"></script>
 </body>
 </html>

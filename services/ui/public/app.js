@@ -26,8 +26,26 @@ const LAND_BOXES = [
   [114, 153, -36, -12], [167, 178, -46, -35],
 ];
 
+// High-craft continental polylines for 60fps 3D Orbital Earth Globe
+const GLOBE_POLYLINES = [
+  [[-166,60],[-158,56],[-150,61],[-138,59],[-125,49],[-122,38],[-117,32],[-110,23],[-105,20],[-88,16],[-82,9],[-78,25],[-81,31],[-75,36],[-70,42],[-60,46],[-65,58],[-80,63],[-95,69],[-130,70],[-156,71],[-166,60]],
+  [[-45,60],[-22,70],[-20,81],[-52,82],[-66,76],[-52,65],[-45,60]],
+  [[-80,9],[-70,12],[-60,8],[-50,0],[-35,-6],[-38,-15],[-42,-23],[-54,-34],[-66,-45],[-70,-54],[-74,-46],[-71,-30],[-71,-18],[-81,-5],[-80,9]],
+  [[-9,37],[-9,43],[-2,48],[4,52],[10,55],[18,60],[28,70],[12,68],[5,60],[-5,50],[-9,37]],
+  [[-24,64],[-14,65],[-16,66],[-23,66],[-24,64]],
+  [[-17,15],[-6,35],[10,37],[32,31],[43,12],[51,11],[40,-10],[35,-24],[20,-35],[14,-22],[9,-2],[1,6],[-14,10],[-17,15]],
+  [[28,41],[42,42],[60,55],[85,72],[135,71],[170,66],[160,56],[142,54],[130,42],[122,38],[121,23],[108,21],[104,10],[100,14],[95,18],[88,22],[78,8],[68,24],[56,26],[40,28],[35,36],[28,41]],
+  [[130,31],[136,34],[140,36],[141,41],[145,44],[142,45],[139,38],[132,34],[130,31]],
+  [[95,5],[101,0],[105,-6],[114,-8],[122,-8]],
+  [[109,1],[117,6],[118,1],[114,-3],[109,1]],
+  [[120,18],[124,13],[126,7],[122,7],[120,18]],
+  [[114,-22],[130,-12],[142,-11],[153,-27],[148,-38],[136,-35],[115,-34],[114,-22]],
+  [[173,-35],[178,-38],[174,-42],[167,-46],[171,-43],[173,-35]],
+];
+
 const state = {
   view: "dashboard",
+  mapMode: "3d",
   events: [],
   allEventsGlobal: [],
   batches: [],
@@ -44,6 +62,11 @@ const state = {
 };
 
 const els = {
+  coverPage: document.getElementById("cover-page"),
+  appShell: document.getElementById("app-shell"),
+  coverStatRecords: document.getElementById("cover-stat-records"),
+  coverStatMag: document.getElementById("cover-stat-mag"),
+  coverStatKp: document.getElementById("cover-stat-kp"),
   loader: document.getElementById("kronos-loader"),
   loaderBar: document.getElementById("loader-bar"),
   loaderPct: document.getElementById("loader-pct"),
@@ -214,7 +237,7 @@ async function runActionButton(btn, busyLabel, doneLabel, fn) {
   }
 }
 
-/* ================= DOTTED-MATRIX WORLD MAP (Ref 1 + Ref 2) ================= */
+/* ================= HYBRID 60fps 3D ORBITAL EARTH & 2D DOTTED MAP ================= */
 const mapState = {
   zoom: 1.0,
   targetZoom: 1.0,
@@ -222,12 +245,22 @@ const mapState = {
   panY: 0,
   targetPanX: 0,
   targetPanY: 0,
+  // 3D Globe camera
+  gLat: 26,
+  gLon: -120,
+  gTargetLat: 26,
+  gTargetLon: -120,
+  gAutoSpin: true,
   dragging: false,
   lastX: 0,
   lastY: 0,
   dots: [],
   projectedNodes: [],
 };
+
+function wrapLon(lon) {
+  return ((((lon + 180) % 360) + 360) % 360) - 180;
+}
 
 function precomputeWorldDots() {
   const dots = [];
@@ -252,9 +285,15 @@ function focusMapOnRegion(regionKey) {
   if (regionKey === "all" || regionKey === "global_orbital") {
     mapState.targetPanX = 0;
     mapState.targetPanY = 0;
+    mapState.gTargetLat = 26;
+    mapState.gTargetLon = -120;
+    mapState.gAutoSpin = true;
   } else {
     mapState.targetPanX = -(m.lon / 180) * 0.42;
     mapState.targetPanY = (m.lat / 85) * 0.42;
+    mapState.gTargetLat = m.lat;
+    mapState.gTargetLon = m.lon;
+    mapState.gAutoSpin = false;
   }
 }
 
@@ -276,6 +315,7 @@ function initHazardMap() {
 
   canvas.addEventListener("pointerdown", (e) => {
     mapState.dragging = true;
+    mapState.gAutoSpin = false;
     mapState.lastX = e.clientX;
     mapState.lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
@@ -287,24 +327,35 @@ function initHazardMap() {
     const my = e.clientY - rect.top;
 
     if (mapState.dragging) {
-      const dx = (e.clientX - mapState.lastX) / rect.width;
-      const dy = (e.clientY - mapState.lastY) / rect.height;
+      const dxPx = e.clientX - mapState.lastX;
+      const dyPx = e.clientY - mapState.lastY;
       mapState.lastX = e.clientX;
       mapState.lastY = e.clientY;
-      mapState.panX = Math.max(-0.5, Math.min(0.5, mapState.panX + dx));
-      mapState.panY = Math.max(-0.4, Math.min(0.4, mapState.panY + dy));
-      mapState.targetPanX = mapState.panX;
-      mapState.targetPanY = mapState.panY;
+
+      if (state.mapMode === "3d") {
+        mapState.gLon = wrapLon(mapState.gLon - dxPx * 0.42);
+        mapState.gLat = Math.max(-72, Math.min(72, mapState.gLat + dyPx * 0.42));
+        mapState.gTargetLat = mapState.gLat;
+        mapState.gTargetLon = mapState.gLon;
+      } else {
+        mapState.panX = Math.max(-0.5, Math.min(0.5, mapState.panX + dxPx / rect.width));
+        mapState.panY = Math.max(-0.4, Math.min(0.4, mapState.panY + dyPx / rect.height));
+        mapState.targetPanX = mapState.panX;
+        mapState.targetPanY = mapState.panY;
+      }
       return;
     }
 
     let hit = null;
     for (const node of mapState.projectedNodes) {
-      const dist = Math.hypot(mx - node.x, my - node.y);
-      if (dist <= node.r + 6) { hit = node; break; }
+      if (Math.hypot(mx - node.x, my - node.y) <= node.r + 6) { hit = node; break; }
     }
     if (hit) {
-      els.mapReadout.textContent = `${hit.ev.region} · ${formatReading(hit.ev)} · ${hit.ev.hazard_level} (${formatUtcShort(hit.ev.observed_at)} UTC)`;
+      els.mapReadout.textContent = `${hit.ev.region} · ${formatReading(hit.ev)} · ${hit.ev.hazard_level}`;
+    } else if (state.mapMode === "3d") {
+      const latS = `${Math.abs(mapState.gLat).toFixed(1)}°${mapState.gLat >= 0 ? "N" : "S"}`;
+      const lonS = `${Math.abs(mapState.gLon).toFixed(1)}°${mapState.gLon >= 0 ? "E" : "W"}`;
+      els.mapReadout.textContent = `3D Earth · ${latS} ${lonS} · drag to spin`;
     } else {
       els.mapReadout.textContent = `${mapState.projectedNodes.length} live epicenters plotted · drag to pan`;
     }
@@ -315,110 +366,201 @@ function initHazardMap() {
   canvas.addEventListener("pointercancel", endDrag);
 
   document.getElementById("map-zoom-in").addEventListener("click", () => {
-    mapState.targetZoom = Math.min(3.2, mapState.targetZoom + 0.45);
+    mapState.targetZoom = Math.min(3.2, mapState.targetZoom + 0.4);
   });
   document.getElementById("map-zoom-out").addEventListener("click", () => {
-    mapState.targetZoom = Math.max(1.0, mapState.targetZoom - 0.45);
+    mapState.targetZoom = Math.max(1.0, mapState.targetZoom - 0.4);
   });
   document.getElementById("map-recenter").addEventListener("click", () => {
-    mapState.targetZoom = 1.0;
-    mapState.targetPanX = 0;
-    mapState.targetPanY = 0;
+    focusMapOnRegion(state.regionFilter);
   });
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DEG = Math.PI / 180;
 
-  function toScreen(lon, lat, w, h) {
+  function to2DScreen(lon, lat, w, h) {
     const baseX = ((lon + 180) / 360 - 0.5) * w * 0.92;
     const baseY = ((78 - lat) / 140 - 0.5) * h * 0.88;
-    const x = w / 2 + (baseX + mapState.panX * w) * mapState.zoom;
-    const y = h / 2 + (baseY + mapState.panY * h) * mapState.zoom;
-    return [x, y];
+    return [w / 2 + (baseX + mapState.panX * w) * mapState.zoom, h / 2 + (baseY + mapState.panY * h) * mapState.zoom];
   }
 
+  function project3D(latDeg, lonDeg, cx, cy, R, cosL0, sinL0, lon0R) {
+    const latR = latDeg * DEG;
+    const dLon = lonDeg * DEG - lon0R;
+    const cosL = Math.cos(latR), sinL = Math.sin(latR), cosD = Math.cos(dLon);
+    const z = sinL0 * sinL + cosL0 * cosL * cosD;
+    if (z < 0) return null;
+    return { x: cx + R * cosL * Math.sin(dLon), y: cy - R * (cosL0 * sinL - sinL0 * cosL * cosD), z };
+  }
+
+  let prevNow = performance.now();
+
   function frame(now) {
+    const dt = Math.min(0.05, (now - prevNow) / 1000);
+    prevNow = now;
+
     if (!mapState.dragging) {
       mapState.zoom += (mapState.targetZoom - mapState.zoom) * 0.12;
       mapState.panX += (mapState.targetPanX - mapState.panX) * 0.12;
       mapState.panY += (mapState.targetPanY - mapState.panY) * 0.12;
+      if (mapState.gAutoSpin && !reduced) {
+        mapState.gTargetLon = wrapLon(mapState.gTargetLon + dt * 8.0);
+      }
+      const dLon = wrapLon(mapState.gTargetLon - mapState.gLon);
+      mapState.gLon = wrapLon(mapState.gLon + dLon * Math.min(1, dt * 6));
+      mapState.gLat += (mapState.gTargetLat - mapState.gLat) * Math.min(1, dt * 6);
     }
 
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w > 0 && h > 0) {
       ctx.clearRect(0, 0, w, h);
-
-      // Subtle latitude/longitude gridlines
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
-      ctx.lineWidth = 1;
-      for (let lat = -30; lat <= 60; lat += 30) {
-        const [, y] = toScreen(0, lat, w, h);
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-
-      // Dotted-matrix continents (Reference 2 crisp halftone feel)
-      ctx.fillStyle = "rgba(161, 166, 179, 0.24)";
-      const dotR = Math.max(1.1, Math.min(2.1, 1.35 * Math.sqrt(mapState.zoom)));
-      for (const [lon, lat] of mapState.dots) {
-        const [x, y] = toScreen(lon, lat, w, h);
-        if (x < -4 || x > w + 4 || y < -4 || y > h + 4) continue;
-        ctx.fillRect(x - dotR / 2, y - dotR / 2, dotR, dotR);
-      }
-
-      // Faint telemetry connector lines between top epicenters (Reference 2)
-      const geoEvents = state.events.filter((e) => e.lat !== null && e.lat !== undefined && e.lon !== null && e.lon !== undefined).slice(0, 45);
-      const pts = [];
-      for (const ev of geoEvents) {
-        const [x, y] = toScreen(Number(ev.lon), Number(ev.lat), w, h);
-        pts.push({ x, y, ev, r: ev.hazard_level === "CRITICAL" ? 11 : ev.hazard_level === "HIGH" ? 8 : 5 });
-      }
-      mapState.projectedNodes = pts;
-
-      if (pts.length > 1) {
-        ctx.strokeStyle = "rgba(249, 87, 42, 0.14)";
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        for (let i = 0; i < Math.min(pts.length - 1, 14); i++) {
-          ctx.moveTo(pts[i].x, pts[i].y);
-          ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
-        }
-        ctx.stroke();
-      }
-
-      // Concentric ember-orange ripple rings (Reference 1 + Reference 2)
       const pulse = reduced ? 0.3 : (now % 2200) / 2200;
-      for (const node of pts) {
-        if (node.x < -20 || node.x > w + 20 || node.y < -20 || node.y > h + 20) continue;
-        const isCrit = node.ev.hazard_level === "CRITICAL";
-        const isHigh = node.ev.hazard_level === "HIGH";
-        const baseColor = isCrit ? "239, 68, 68" : "249, 87, 42";
+      const geoEvents = state.events.filter((e) => e.lat !== null && e.lat !== undefined && e.lon !== null && e.lon !== undefined).slice(0, 50);
 
-        // Outer concentric ring
-        const outerR = node.r * (isCrit || isHigh ? 2.4 + pulse * 1.1 : 1.9);
+      if (state.mapMode === "3d") {
+        // ---- 60fps 3D ORBITAL EARTH GLOBE ----
+        const cx = w / 2, cy = h / 2 - 4;
+        const R = Math.min(w, h) * 0.42 * Math.min(1.45, 0.85 + mapState.zoom * 0.15);
+        const lat0R = mapState.gLat * DEG, lon0R = mapState.gLon * DEG;
+        const cosL0 = Math.cos(lat0R), sinL0 = Math.sin(lat0R);
+
+        // Subtle solar flare rim arc (upper-right limb)
         ctx.beginPath();
-        ctx.arc(node.x, node.y, outerR, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${baseColor}, ${isCrit || isHigh ? 0.12 * (1 - pulse * 0.5) : 0.1})`;
-        ctx.fill();
+        ctx.arc(cx, cy, R + 2, -Math.PI * 0.42, -Math.PI * 0.04);
+        ctx.strokeStyle = "rgba(249, 87, 42, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
 
-        // Mid ring
+        // Sphere base
         ctx.beginPath();
-        ctx.arc(node.x, node.y, node.r * 1.45, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${baseColor}, 0.22)`;
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fillStyle = "#0C0E13";
         ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.stroke();
 
-        // Core node
+        // Tilted orbital ring
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.26);
         ctx.beginPath();
-        ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgb(${baseColor})`;
-        ctx.fill();
+        ctx.ellipse(0, 0, R * 1.24, R * 0.32, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(249, 87, 42, 0.25)";
+        ctx.setLineDash([4, 6]);
+        ctx.stroke();
+        ctx.restore();
 
-        // Magnitude label inside larger clusters (Ref 2 numbered node style)
-        if (node.r >= 8) {
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = "500 8.5px 'JetBrains Mono', monospace";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(Number(node.ev.magnitude_or_index).toFixed(1), node.x, node.y + 0.5);
+        // Graticule
+        ctx.lineWidth = 0.7;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+        for (let lat = -60; lat <= 60; lat += 30) {
+          ctx.beginPath(); let s = false;
+          for (let lon = -180; lon <= 180; lon += 6) {
+            const p = project3D(lat, lon, cx, cy, R, cosL0, sinL0, lon0R);
+            if (p) { if (!s) { ctx.moveTo(p.x, p.y); s = true; } else ctx.lineTo(p.x, p.y); } else s = false;
+          }
+          ctx.stroke();
+        }
+        for (let lon = -180; lon < 180; lon += 30) {
+          ctx.beginPath(); let s = false;
+          for (let lat = -84; lat <= 84; lat += 6) {
+            const p = project3D(lat, lon, cx, cy, R, cosL0, sinL0, lon0R);
+            if (p) { if (!s) { ctx.moveTo(p.x, p.y); s = true; } else ctx.lineTo(p.x, p.y); } else s = false;
+          }
+          ctx.stroke();
+        }
+
+        // Continents
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(180, 188, 204, 0.38)";
+        for (const poly of GLOBE_POLYLINES) {
+          ctx.beginPath(); let s = false;
+          for (const [lon, lat] of poly) {
+            const p = project3D(lat, lon, cx, cy, R, cosL0, sinL0, lon0R);
+            if (p) { if (!s) { ctx.moveTo(p.x, p.y); s = true; } else ctx.lineTo(p.x, p.y); } else s = false;
+          }
+          ctx.stroke();
+        }
+
+        // Plot live 3D epicenters
+        const pts = [];
+        for (const ev of geoEvents) {
+          const p = project3D(Number(ev.lat), Number(ev.lon), cx, cy, R, cosL0, sinL0, lon0R);
+          if (!p) continue;
+          const isCrit = ev.hazard_level === "CRITICAL", isHigh = ev.hazard_level === "HIGH";
+          const col = isCrit ? "239, 68, 68" : "249, 87, 42";
+          const rad = isCrit ? 5.2 : isHigh ? 4.0 : 2.8;
+          pts.push({ x: p.x, y: p.y, ev, r: rad });
+          if ((isCrit || isHigh) && !reduced) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad + pulse * 13, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${col}, ${(1 - pulse) * 0.72})`;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+          ctx.fillStyle = `rgb(${col})`;
+          ctx.fill();
+        }
+        mapState.projectedNodes = pts;
+      } else {
+        // ---- 60fps 2D DOTTED-MATRIX WORLD MAP (Ref 2) ----
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+        ctx.lineWidth = 1;
+        for (let lat = -30; lat <= 60; lat += 30) {
+          const [, y] = to2DScreen(0, lat, w, h);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(161, 166, 179, 0.24)";
+        const dotR = Math.max(1.1, Math.min(2.1, 1.35 * Math.sqrt(mapState.zoom)));
+        for (const [lon, lat] of mapState.dots) {
+          const [x, y] = to2DScreen(lon, lat, w, h);
+          if (x < -4 || x > w + 4 || y < -4 || y > h + 4) continue;
+          ctx.fillRect(x - dotR / 2, y - dotR / 2, dotR, dotR);
+        }
+
+        const pts = geoEvents.map((ev) => {
+          const [x, y] = to2DScreen(Number(ev.lon), Number(ev.lat), w, h);
+          return { x, y, ev, r: ev.hazard_level === "CRITICAL" ? 11 : ev.hazard_level === "HIGH" ? 8 : 5 };
+        });
+        mapState.projectedNodes = pts;
+
+        if (pts.length > 1) {
+          ctx.strokeStyle = "rgba(249, 87, 42, 0.14)";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          for (let i = 0; i < Math.min(pts.length - 1, 14); i++) {
+            ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+          }
+          ctx.stroke();
+        }
+
+        for (const node of pts) {
+          if (node.x < -20 || node.x > w + 20 || node.y < -20 || node.y > h + 20) continue;
+          const isCrit = node.ev.hazard_level === "CRITICAL", isHigh = node.ev.hazard_level === "HIGH";
+          const col = isCrit ? "239, 68, 68" : "249, 87, 42";
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.r * (isCrit || isHigh ? 2.4 + pulse * 1.1 : 1.9), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${col}, ${isCrit || isHigh ? 0.12 * (1 - pulse * 0.5) : 0.1})`;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.r * 1.45, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${col}, 0.22)`;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgb(${col})`;
+          ctx.fill();
+          if (node.r >= 8) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "500 8.5px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(Number(node.ev.magnitude_or_index).toFixed(1), node.x, node.y + 0.5);
+          }
         }
       }
     }
@@ -594,6 +736,11 @@ function renderStats() {
   } else {
     els.kpiKp.textContent = "--";
   }
+
+  // Sync Cover Page live metrics
+  if (els.coverStatRecords) els.coverStatRecords.textContent = total.toLocaleString();
+  if (els.coverStatMag) els.coverStatMag.textContent = s.max_seismic ? `${Number(s.max_seismic.magnitude_or_index).toFixed(1)} Mw` : "--";
+  if (els.coverStatKp) els.coverStatKp.textContent = kp !== null && kp !== undefined ? `Kp ${Number(kp).toFixed(1)}` : "--";
 
   // Pipeline counters
   const failed = Number(s.batches_failed || 0);
@@ -793,14 +940,14 @@ function renderObservability() {
   const maxDone = Math.max(1, ...workers.map((w) => w.done));
   const barStep = 360 / Math.max(4, workers.length);
   els.grafWorkerBars.innerHTML = workers.map((w, i) => {
-    const h = Math.max(8, Math.round((w.done / maxDone) * 74));
+    const h = Math.max(8, Math.round((w.done / maxDone) * 62));
     const isPeak = w.done === maxDone && w.done > 0;
     const x = i * barStep + barStep * 0.25;
     const bw = barStep * 0.5;
     return `
-      <rect x="${x.toFixed(1)}" y="${84 - h}" width="${bw.toFixed(1)}" height="${h}" rx="3" fill="${isPeak ? "#A3E635" : "rgba(163, 230, 53, 0.35)"}" />
+      <rect x="${x.toFixed(1)}" y="${86 - h}" width="${bw.toFixed(1)}" height="${h}" rx="3" fill="${isPeak ? "#A3E635" : "rgba(163, 230, 53, 0.35)"}" />
       <text x="${(x + bw / 2).toFixed(1)}" y="102" text-anchor="middle" fill="#8A90A0" font-family="JetBrains Mono, monospace" font-size="10">${escapeHtml(w.worker_id.slice(0, 8))}</text>
-      <text x="${(x + bw / 2).toFixed(1)}" y="${78 - h}" text-anchor="middle" fill="#EDEDEE" font-family="JetBrains Mono, monospace" font-size="10">${w.done}</text>
+      <text x="${(x + bw / 2).toFixed(1)}" y="${80 - h}" text-anchor="middle" fill="#EDEDEE" font-family="JetBrains Mono, monospace" font-size="10">${w.done}</text>
     `;
   }).join("");
 
@@ -985,8 +1132,38 @@ function switchView(viewId) {
   if (viewId === "dashboard") setTimeout(layoutPipelineConduits, 40);
 }
 
+function enterObservatory(targetView = "dashboard") {
+  els.coverPage?.classList.add("is-hidden");
+  els.appShell?.classList.remove("is-hidden");
+  switchView(targetView);
+  window.dispatchEvent(new Event("resize"));
+  setTimeout(layoutPipelineConduits, 60);
+}
+
+function showCoverPage() {
+  els.appShell?.classList.add("is-hidden");
+  els.coverPage?.classList.remove("is-hidden");
+}
+
 function bindEvents() {
-  document.querySelectorAll(".nav-item").forEach((btn) => {
+  document.getElementById("btn-cover-launch")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); enterObservatory("dashboard"); });
+  document.getElementById("btn-cover-enter-top")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); enterObservatory("dashboard"); });
+  document.getElementById("btn-cover-grafana")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); enterObservatory("grafana"); });
+  document.getElementById("btn-open-cover")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); showCoverPage(); });
+
+  document.querySelectorAll("[data-mapmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-mapmode]").forEach((b) => {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-selected", "true");
+      state.mapMode = btn.dataset.mapmode;
+    });
+  });
+
+  document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       addRipple(btn, e);
       switchView(btn.dataset.view);
