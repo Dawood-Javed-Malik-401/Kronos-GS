@@ -1119,9 +1119,100 @@ function selectRegion(regionKey) {
   fetchAllData();
 }
 
+/* ================= 4K/60fps PROCEDURAL LANDING CANVASES (Relay Video 00:06) ================= */
+function initLandingCanvases() {
+  const cWave = document.getElementById("lp-canvas-wave");
+  const cLayers = document.getElementById("lp-canvas-layers");
+  const cVortex = document.getElementById("lp-canvas-vortex");
+  if (!cWave || !cLayers || !cVortex) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const prep = (c) => {
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    c.width = Math.max(1, Math.floor(r.width * dpr));
+    c.height = Math.max(1, Math.floor(r.height * dpr));
+    const ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: r.width, h: r.height };
+  };
+
+  function tick(now) {
+    if (!els.coverPage?.classList.contains("is-hidden")) {
+      const t = reduced ? 0 : now * 0.0014;
+
+      // 1. Seismic Wave Particle Field
+      const w1 = prep(cWave);
+      w1.ctx.clearRect(0, 0, w1.w, w1.h);
+      for (let row = 0; row < 10; row++) {
+        for (let col = 0; col < 38; col++) {
+          const x = (col / 37) * (w1.w - 32) + 16;
+          const phase = col * 0.24 - t * 1.8 + row * 0.4;
+          const amp = 14 + Math.sin(col * 0.12 + t) * 14;
+          const y = w1.h / 2 + Math.sin(phase) * amp + (row - 4.5) * 4.5;
+          const alpha = 0.22 + (row / 10) * 0.55;
+          w1.ctx.fillStyle = row === 5 ? `rgba(212, 255, 0, ${alpha})` : `rgba(255, 255, 255, ${alpha * 0.7})`;
+          w1.ctx.fillRect(x, y, 1.8, 1.8);
+        }
+      }
+
+      // 2. Layered Isometric Pipeline Planes
+      const w2 = prep(cLayers);
+      w2.ctx.clearRect(0, 0, w2.w, w2.h);
+      const cx2 = w2.w / 2, cy2 = w2.h / 2;
+      for (let layer = -1; layer <= 1; layer++) {
+        const yOff = layer * 36 + Math.sin(t + layer) * 4;
+        w2.ctx.strokeStyle = layer === 0 ? "rgba(212, 255, 0, 0.55)" : "rgba(255, 255, 255, 0.22)";
+        w2.ctx.lineWidth = 1;
+        w2.ctx.beginPath();
+        w2.ctx.moveTo(cx2, cy2 - 28 + yOff);
+        w2.ctx.lineTo(cx2 + 78, cy2 + yOff);
+        w2.ctx.lineTo(cx2, cy2 + 28 + yOff);
+        w2.ctx.lineTo(cx2 - 78, cy2 + yOff);
+        w2.ctx.closePath();
+        w2.ctx.stroke();
+        // Grid dots on plane
+        w2.ctx.fillStyle = "rgba(255,255,255,0.45)";
+        for (let gx = -2; gx <= 2; gx++) {
+          for (let gy = -2; gy <= 2; gy++) {
+            const px = cx2 + (gx - gy) * 14;
+            const py = cy2 + yOff + (gx + gy) * 5;
+            w2.ctx.fillRect(px, py, 1.5, 1.5);
+          }
+        }
+      }
+
+      // 3. Magnetospheric Orbital Vortex
+      const w3 = prep(cVortex);
+      w3.ctx.clearRect(0, 0, w3.w, w3.h);
+      const cx3 = w3.w / 2, cy3 = w3.h / 2;
+      for (let ring = 0; ring < 5; ring++) {
+        const R = 36 + ring * 11;
+        const pts = 34 + ring * 6;
+        for (let i = 0; i < pts; i++) {
+          const a = (i / pts) * Math.PI * 2 + t * (0.4 + ring * 0.12) * (ring % 2 ? 1 : -1);
+          const x = cx3 + Math.cos(a) * R;
+          const y = cy3 + Math.sin(a) * R * 0.72;
+          w3.ctx.fillStyle = ring === 2 ? "rgba(249, 87, 42, 0.85)" : `rgba(255, 255, 255, ${0.22 + ring * 0.12})`;
+          w3.ctx.fillRect(x, y, 1.8, 1.8);
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function updateSidebarGlider() {
+  const glider = document.getElementById("nav-glider");
+  const active = document.querySelector(".nav-item.is-active");
+  if (!glider || !active) return;
+  glider.style.transform = `translateY(${active.offsetTop}px)`;
+}
+
 function switchView(viewId) {
   state.view = viewId;
-  document.querySelectorAll(".nav-item").forEach((b) => {
+  document.querySelectorAll(".nav-item[data-view]").forEach((b) => {
     const active = b.dataset.view === viewId;
     b.classList.toggle("is-active", active);
     b.setAttribute("aria-selected", String(active));
@@ -1129,6 +1220,7 @@ function switchView(viewId) {
   document.querySelectorAll(".view-pane").forEach((p) => {
     p.classList.toggle("is-active", p.id === `view-${viewId}`);
   });
+  updateSidebarGlider();
   if (viewId === "dashboard") setTimeout(layoutPipelineConduits, 40);
 }
 
@@ -1148,8 +1240,37 @@ function showCoverPage() {
 function bindEvents() {
   document.getElementById("btn-cover-launch")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); enterObservatory("dashboard"); });
   document.getElementById("btn-cover-enter-top")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); enterObservatory("dashboard"); });
-  document.getElementById("btn-cover-grafana")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); enterObservatory("grafana"); });
+  document.getElementById("btn-cover-grafana-nav")?.addEventListener("click", () => enterObservatory("grafana"));
   document.getElementById("btn-open-cover")?.addEventListener("click", (e) => { addRipple(e.currentTarget, e); showCoverPage(); });
+
+  document.querySelectorAll("[data-launch]").forEach((el) => {
+    el.addEventListener("click", () => enterObservatory(el.dataset.launch));
+  });
+
+  document.querySelectorAll(".lp-acc-trigger").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".lp-acc-item");
+      const wasOpen = item.classList.contains("is-open");
+      document.querySelectorAll(".lp-acc-item").forEach((i) => {
+        i.classList.remove("is-open");
+        const ic = i.querySelector(".lp-acc-icon");
+        if (ic) ic.textContent = "+";
+      });
+      if (!wasOpen) {
+        item.classList.add("is-open");
+        const ic = item.querySelector(".lp-acc-icon");
+        if (ic) ic.textContent = "−";
+      }
+    });
+  });
+
+  document.getElementById("btn-collapse-sidebar")?.addEventListener("click", () => {
+    els.appShell?.classList.toggle("is-collapsed");
+    setTimeout(() => {
+      window.dispatchEvent(new Event("resize"));
+      layoutPipelineConduits();
+    }, 290);
+  });
 
   document.querySelectorAll("[data-mapmode]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1237,8 +1358,10 @@ function startClock() {
 bindEvents();
 startClock();
 updateWsBadge();
+initLandingCanvases();
 initHazardMap();
 startPacketLoop();
+setTimeout(updateSidebarGlider, 100);
 setTimeout(dismissLoader, 1100);
 fetchAllData().catch(() => dismissLoader());
 connectWebSocket();

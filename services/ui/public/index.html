@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 <body>
   <!-- 60-30-10 Telemetry Handshake Loader -->
@@ -36,69 +36,193 @@
     </div>
   </div>
 
-  <!-- Cinematic Full-Viewport Cover Page (Nano Banana 3D Earth + Solar Flare + Seismic Rings) -->
-  <section class="cover-page" id="cover-page" aria-label="KRONOS-GS Cover">
-    <div class="cover-backdrop" aria-hidden="true">
-      <img src="/assets/kronos-cover.jpg" alt="" class="cover-img" />
-      <div class="cover-scrim"></div>
-    </div>
-
-    <header class="cover-nav">
-      <div class="brand-row">
-        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KRONOS-GS Logo">
-          <circle cx="16" cy="16" r="13" stroke="#F9572A" stroke-width="1.75" stroke-dasharray="60 12"/>
-          <circle cx="16" cy="16" r="5" stroke="#EDEDEE" stroke-width="1.5"/>
-          <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#F9572A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="25.5" cy="7.5" r="2" fill="#F9572A"/>
-        </svg>
-        <span class="brand-wordmark">KRONOS · GS</span>
+  <!-- ================= CINEMATIC LANDING PAGE (Relay Video Reference) ================= -->
+  <div class="cover-page" id="cover-page" aria-label="KRONOS-GS Landing Page">
+    <!-- Section 1: Edge-to-Edge 4K Hero with Intersecting Display Type & 3D Earth -->
+    <section class="lp-hero">
+      <div class="lp-hero-media" aria-hidden="true">
+        <img src="/assets/kronos-cover.jpg" alt="" class="lp-hero-img" />
+        <div class="lp-hero-vignette"></div>
       </div>
-      <div class="cover-nav-right">
-        <span class="cover-live-badge"><span class="status-dot is-live"></span><span>Live telemetry stream</span></span>
-        <button type="button" class="btn btn-quiet" id="btn-cover-enter-top">Enter observatory</button>
-      </div>
-    </header>
 
-    <div class="cover-content">
-      <div class="cover-copy">
-        <div class="cover-eyebrow mono">USGS Seismic · NOAA SWPC · 4x RabbitMQ Workers</div>
-        <h1 class="cover-headline">Global seismic and space weather telemetry</h1>
-        <p class="cover-subhead">
-          Event-driven ingestion, raw staging, idempotent PostgreSQL storage, and real-time WebSocket streaming across Earth's tectonic belts and magnetosphere.
+      <header class="lp-nav">
+        <div class="brand-row">
+          <svg class="brand-mark" width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KRONOS-GS Logo">
+            <circle cx="16" cy="16" r="13" stroke="#F9572A" stroke-width="1.75" stroke-dasharray="60 12"/>
+            <circle cx="16" cy="16" r="5" stroke="#EDEDEE" stroke-width="1.5"/>
+            <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#F9572A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="25.5" cy="7.5" r="2" fill="#F9572A"/>
+          </svg>
+          <span class="brand-wordmark">KRONOS · GS</span>
+        </div>
+
+        <div class="lp-nav-col">
+          <span>Telemetry Pipeline</span>
+          <span class="muted">Built to Scale</span>
+        </div>
+        <div class="lp-nav-col">
+          <span>USGS &amp; NOAA SWPC</span>
+          <span class="muted">4x RabbitMQ Workers</span>
+        </div>
+        <div class="lp-nav-col">
+          <a href="#lp-architecture" class="lp-nav-link">Architecture ↗</a>
+          <button type="button" class="lp-nav-link" id="btn-cover-grafana-nav">Grafana Health ↗</button>
+        </div>
+
+        <button type="button" class="lp-menu-btn" id="btn-cover-enter-top">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="3" y1="8" x2="21" y2="8"/><line x1="3" y1="16" x2="21" y2="16"/></svg>
+          <span>CONSOLE</span>
+        </button>
+      </header>
+
+      <!-- Giant Architectural Display Typography Behind / Framing the 3D Earth -->
+      <div class="lp-hero-display" aria-hidden="true">
+        <span class="lp-word-left">KRONOS</span>
+        <span class="lp-word-right">ORBITAL</span>
+      </div>
+
+      <div class="lp-hero-bottom">
+        <p class="lp-hero-desc">
+          KRONOS-GS ingests live global seismic events, NOAA space weather, and local hazard bulletins — staged raw, processed idempotently, and streamed at 60fps.
         </p>
-        <div class="cover-actions">
-          <button type="button" class="btn btn-ember btn-lg" id="btn-cover-launch">
-            <span>Launch telemetry console</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
-          <button type="button" class="btn btn-quiet btn-lg" id="btn-cover-grafana">
-            <span>Open Grafana health</span>
+        <div class="lp-hero-ctas">
+          <button type="button" class="btn btn-lime btn-lg" id="btn-cover-launch">
+            <span>Launch console</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
           </button>
         </div>
       </div>
+    </section>
 
-      <div class="cover-metrics">
-        <div class="cover-metric">
-          <span class="cover-metric-label">Verified records</span>
-          <span class="cover-metric-val mono" id="cover-stat-records">--</span>
+    <!-- Section 2: Editorial Statement + 4 Roman-Numeral Live Metric Cards (Video 00:04-00:05) -->
+    <section class="lp-section lp-statement-sec" id="lp-architecture">
+      <div class="lp-container">
+        <div class="lp-statement-grid">
+          <div>
+            <span class="lp-lime-tag mono">Live Telemetry ↗</span>
+          </div>
+          <h2 class="lp-statement-text" id="lp-reveal-text">
+            Built on the principles of fault tolerance, idempotency, and real-time observability. KRONOS-GS is an event-driven geophysical ops console designed to scale cleanly across competing workers.
+          </h2>
         </div>
-        <div class="cover-metric">
-          <span class="cover-metric-label">Peak seismic magnitude</span>
-          <span class="cover-metric-val mono" id="cover-stat-mag">--</span>
-        </div>
-        <div class="cover-metric">
-          <span class="cover-metric-label">Geomagnetic Kp-index</span>
-          <span class="cover-metric-val mono" id="cover-stat-kp">--</span>
-        </div>
-        <div class="cover-metric">
-          <span class="cover-metric-label">Active pipeline</span>
-          <span class="cover-metric-val mono">4 workers · live</span>
+
+        <div class="lp-roman-grid">
+          <article class="lp-roman-card" data-launch="dashboard">
+            <div class="lp-roman-head"><span class="mono muted">I.</span><span class="muted">Verified records</span></div>
+            <div class="lp-roman-foot">
+              <span class="lp-roman-val mono" id="cover-stat-records">--</span>
+              <span class="lp-roman-arrow">↗</span>
+            </div>
+          </article>
+          <article class="lp-roman-card" data-launch="dashboard">
+            <div class="lp-roman-head"><span class="mono muted">II.</span><span class="muted">Peak magnitude</span></div>
+            <div class="lp-roman-foot">
+              <span class="lp-roman-val mono" id="cover-stat-mag">--</span>
+              <span class="lp-roman-arrow">↗</span>
+            </div>
+          </article>
+          <article class="lp-roman-card" data-launch="grafana">
+            <div class="lp-roman-head"><span class="mono muted">III.</span><span class="muted">Geomagnetic Kp</span></div>
+            <div class="lp-roman-foot">
+              <span class="lp-roman-val mono" id="cover-stat-kp">--</span>
+              <span class="lp-roman-arrow">↗</span>
+            </div>
+          </article>
+          <article class="lp-roman-card" data-launch="rabbitmq">
+            <div class="lp-roman-head"><span class="mono muted">IV.</span><span class="muted">Active workers</span></div>
+            <div class="lp-roman-foot">
+              <span class="lp-roman-val mono">4x</span>
+              <span class="lp-roman-arrow">↗</span>
+            </div>
+          </article>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- App Shell (Reference 1: Fixed Left Sidebar + Fluid Main Canvas) -->
+    <!-- Section 3: 3 Live 4K/60fps Procedural Particle & Wireframe Canvases (Video 00:06-00:07) -->
+    <section class="lp-section lp-pillars-sec">
+      <div class="lp-container">
+        <div class="lp-center-head">
+          <h2 class="lp-display-h2">
+            Everything you need to<br />
+            <span class="lp-stroke-text">monitor planetary</span> hazards
+          </h2>
+          <p class="lp-center-sub">From untouched raw staging to idempotent PostgreSQL commits and instant WebSocket delivery.</p>
+        </div>
+
+        <div class="lp-pillars-grid">
+          <article class="lp-pillar-card">
+            <div class="lp-canvas-box"><canvas id="lp-canvas-wave" aria-hidden="true"></canvas></div>
+            <h3 class="lp-pillar-title">Ingest in real time</h3>
+            <p class="lp-pillar-desc">Cron-scheduled USGS GeoJSON, NOAA SWPC planetary K-index, and drop-in CSV bulletins staged untouched.</p>
+          </article>
+          <article class="lp-pillar-card">
+            <div class="lp-canvas-box"><canvas id="lp-canvas-layers" aria-hidden="true"></canvas></div>
+            <h3 class="lp-pillar-title">Unify data and queues</h3>
+            <p class="lp-pillar-desc">Durable RabbitMQ routing across 4 competing workers with 3-retry backoff and dead-letter protection.</p>
+          </article>
+          <article class="lp-pillar-card">
+            <div class="lp-canvas-box"><canvas id="lp-canvas-vortex" aria-hidden="true"></canvas></div>
+            <h3 class="lp-pillar-title">Observe continuously</h3>
+            <p class="lp-pillar-desc">Auto-provisioned Prometheus scraping, Grafana health dashboards, and Redis Pub/Sub live streaming.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Accordion + Giant Hover-Invert Navigation Footer (Video 00:18-00:22) -->
+    <section class="lp-section lp-faq-sec">
+      <div class="lp-container">
+        <div class="lp-center-head">
+          <h2 class="lp-display-h2">Give your pipeline a <span class="lp-stroke-text">control room</span></h2>
+          <p class="lp-center-sub">Single-command Docker deployment with zero manual provisioning.</p>
+        </div>
+
+        <div class="lp-accordion" id="lp-accordion">
+          <div class="lp-acc-item is-open">
+            <button type="button" class="lp-acc-trigger">
+              <span>How does KRONOS-GS guarantee zero lost records if a worker crashes?</span>
+              <span class="lp-acc-icon">−</span>
+            </button>
+            <div class="lp-acc-body">
+              <p>Workers operate with RabbitMQ manual acknowledgment (prefetch_count=1) and only send basic_ack after the PostgreSQL upsert transaction commits. If a worker is killed mid-batch, RabbitMQ requeues the delivery immediately to healthy replicas.</p>
+            </div>
+          </div>
+          <div class="lp-acc-item">
+            <button type="button" class="lp-acc-trigger">
+              <span>How are duplicate seismic or solar readings prevented on replay?</span>
+              <span class="lp-acc-icon">+</span>
+            </button>
+            <div class="lp-acc-body">
+              <p>PostgreSQL enforces a composite UNIQUE (source, event_key, observed_at) constraint paired with INSERT ... ON CONFLICT DO UPDATE, ensuring replayed batches produce identical state without duplicate rows.</p>
+            </div>
+          </div>
+          <div class="lp-acc-item">
+            <button type="button" class="lp-acc-trigger">
+              <span>What happens when a corrupt CSV batch enters the pipeline?</span>
+              <span class="lp-acc-icon">+</span>
+            </button>
+            <div class="lp-acc-body">
+              <p>Schema and coordinate bounds validation rejects malformed payloads, retries automatically 3 times with backoff, marks batches.status = 'failed', and routes the payload to batches.dlx → batches.dlq while triggering Grafana's DeadLetterGrowing alert.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-footer-nav">
+          <div class="lp-footer-label"><span class="lp-lime-dot"></span><span>Direct Navigation</span></div>
+          <div class="lp-big-links">
+            <button type="button" class="lp-big-link" data-launch="dashboard"><span>Dashboard</span><span class="lp-big-arrow">→</span></button>
+            <button type="button" class="lp-big-link" data-launch="pipeline"><span>Live Pipeline</span><span class="lp-big-arrow">→</span></button>
+            <button type="button" class="lp-big-link" data-launch="stream"><span>Hazard Stream</span><span class="lp-big-arrow">→</span></button>
+            <button type="button" class="lp-big-link" data-launch="grafana"><span>Grafana Health</span><span class="lp-big-arrow">→</span></button>
+            <button type="button" class="lp-big-link" data-launch="rabbitmq"><span>RabbitMQ Broker</span><span class="lp-big-arrow">→</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- App Shell (Reference 1: Animated Collapsible Left Sidebar + Fluid Main Canvas) -->
   <div class="app-shell is-hidden" id="app-shell">
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="sidebar-top">
@@ -110,6 +234,9 @@
             <circle cx="25.5" cy="7.5" r="2" fill="#F9572A"/>
           </svg>
           <span class="brand-wordmark">KRONOS · GS</span>
+          <button type="button" class="sidebar-collapse-btn" id="btn-collapse-sidebar" title="Toggle sidebar" aria-label="Toggle sidebar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
         </div>
 
         <!-- Primary Action Split Button (Reference 1 style) -->
@@ -122,7 +249,8 @@
           </button>
         </div>
 
-        <nav class="nav-list" role="tablist" aria-label="Views">
+        <nav class="nav-list" id="sidebar-nav" role="tablist" aria-label="Views">
+          <div class="nav-active-glider" id="nav-glider" aria-hidden="true"></div>
           <button type="button" class="nav-item" id="btn-open-cover">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>
             <span>Cover</span>
@@ -641,6 +769,6 @@
   <!-- Zero-Shift Floating Toast -->
   <div class="toast-slot" id="toast-slot" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/app.js?v=5"></script>
+  <script type="module" src="/app.js?v=6"></script>
 </body>
 </html>
