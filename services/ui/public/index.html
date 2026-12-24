@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
 </head>
 <body>
   <!-- 60-30-10 Telemetry Handshake Loader -->
@@ -56,22 +56,17 @@
           <span class="brand-wordmark">KRONOS · GS</span>
         </div>
 
-        <div class="lp-nav-col">
-          <span>Telemetry Pipeline</span>
-          <span class="muted">Built to Scale</span>
-        </div>
-        <div class="lp-nav-col">
-          <span>USGS &amp; NOAA SWPC</span>
-          <span class="muted">4x RabbitMQ Workers</span>
-        </div>
-        <div class="lp-nav-col">
-          <a href="#lp-architecture" class="lp-nav-link">Architecture ↗</a>
-          <button type="button" class="lp-nav-link" id="btn-cover-grafana-nav">Grafana Health ↗</button>
-        </div>
+        <nav class="lp-nav-dock" aria-label="Primary landing navigation">
+          <a href="#lp-architecture" class="lp-dock-btn">Architecture</a>
+          <button type="button" class="lp-dock-btn" data-launch="pipeline">Live Pipeline</button>
+          <button type="button" class="lp-dock-btn" data-launch="stream">Hazard Stream</button>
+          <button type="button" class="lp-dock-btn" data-launch="grafana">Grafana Health</button>
+          <button type="button" class="lp-dock-btn" data-launch="rabbitmq">RabbitMQ</button>
+        </nav>
 
-        <button type="button" class="lp-menu-btn" id="btn-cover-enter-top">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="3" y1="8" x2="21" y2="8"/><line x1="3" y1="16" x2="21" y2="16"/></svg>
-          <span>CONSOLE</span>
+        <button type="button" class="btn btn-ember lp-console-btn" id="btn-cover-enter-top">
+          <span>Console</span>
+          <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
       </header>
 
@@ -211,16 +206,85 @@
           </div>
         </div>
 
-        <div class="lp-footer-nav">
-          <div class="lp-footer-label"><span class="lp-lime-dot"></span><span>Direct Navigation</span></div>
-          <div class="lp-big-links">
-            <button type="button" class="lp-big-link" data-launch="dashboard"><span>Dashboard</span><span class="lp-big-arrow">→</span></button>
-            <button type="button" class="lp-big-link" data-launch="pipeline"><span>Live Pipeline</span><span class="lp-big-arrow">→</span></button>
-            <button type="button" class="lp-big-link" data-launch="stream"><span>Hazard Stream</span><span class="lp-big-arrow">→</span></button>
-            <button type="button" class="lp-big-link" data-launch="grafana"><span>Grafana Health</span><span class="lp-big-arrow">→</span></button>
-            <button type="button" class="lp-big-link" data-launch="rabbitmq"><span>RabbitMQ Broker</span><span class="lp-big-arrow">→</span></button>
+        <footer class="lp-footer-grid">
+          <div class="lp-footer-left">
+            <div class="lp-footer-label"><span class="lp-ember-dot"></span><span>Direct Navigation</span></div>
+            <div class="lp-big-links">
+              <button type="button" class="lp-big-link" data-launch="dashboard">
+                <span class="lp-link-num mono">01</span>
+                <span class="lp-link-main">
+                  <span class="lp-link-title">Dashboard</span>
+                  <span class="lp-link-sub">3D Earth globe, 2D map, and live regional alerts</span>
+                </span>
+                <span class="lp-big-arrow">→</span>
+              </button>
+              <button type="button" class="lp-big-link" data-launch="pipeline">
+                <span class="lp-link-num mono">02</span>
+                <span class="lp-link-main">
+                  <span class="lp-link-title">Live Pipeline</span>
+                  <span class="lp-link-sub">Animated 6-stage flow diagram and batch ledger</span>
+                </span>
+                <span class="lp-big-arrow">→</span>
+              </button>
+              <button type="button" class="lp-big-link" data-launch="stream">
+                <span class="lp-link-num mono">03</span>
+                <span class="lp-link-main">
+                  <span class="lp-link-title">Hazard Stream</span>
+                  <span class="lp-link-sub">Chronological timeline and deduplicated events</span>
+                </span>
+                <span class="lp-big-arrow">→</span>
+              </button>
+              <button type="button" class="lp-big-link" data-launch="grafana">
+                <span class="lp-link-num mono">04</span>
+                <span class="lp-link-main">
+                  <span class="lp-link-title">Grafana Health</span>
+                  <span class="lp-link-sub">Worker throughput, alerts, and source distribution</span>
+                </span>
+                <span class="lp-big-arrow">→</span>
+              </button>
+              <button type="button" class="lp-big-link" data-launch="rabbitmq">
+                <span class="lp-link-num mono">05</span>
+                <span class="lp-link-main">
+                  <span class="lp-link-title">RabbitMQ Broker</span>
+                  <span class="lp-link-sub">Queue bindings, prefetch channels, and DLQ inspector</span>
+                </span>
+                <span class="lp-big-arrow">→</span>
+              </button>
+            </div>
           </div>
-        </div>
+
+          <div class="lp-footer-right">
+            <div class="lp-footer-card">
+              <div class="brand-row">
+                <svg class="brand-mark" width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <circle cx="16" cy="16" r="13" stroke="#F9572A" stroke-width="1.75" stroke-dasharray="60 12"/>
+                  <circle cx="16" cy="16" r="5" stroke="#EDEDEE" stroke-width="1.5"/>
+                  <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#F9572A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="25.5" cy="7.5" r="2" fill="#F9572A"/>
+                </svg>
+                <span class="brand-wordmark">KRONOS · GS</span>
+              </div>
+              <p class="lp-footer-about">
+                Geophysical &amp; Space Telemetry Pipeline. Automated USGS &amp; NOAA ingestion, RabbitMQ work queues, PostgreSQL idempotent storage, and Prometheus/Grafana observability.
+              </p>
+
+              <div class="lp-endpoint-list">
+                <div class="lp-endpoint-row"><span>Telemetry UI</span><span class="mono">:8080</span></div>
+                <div class="lp-endpoint-row"><span>Grafana Health</span><span class="mono">:3000</span></div>
+                <div class="lp-endpoint-row"><span>RabbitMQ AMQP / UI</span><span class="mono">:5672 / :15672</span></div>
+                <div class="lp-endpoint-row"><span>Prometheus / Pushgateway</span><span class="mono">:9090 / :9091</span></div>
+              </div>
+
+              <div class="lp-footer-actions">
+                <button type="button" class="btn btn-ember btn-grow" data-launch="dashboard">
+                  <span>Enter observatory</span>
+                  <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+                <a href="#cover-page" class="btn btn-glass">Top ↑</a>
+              </div>
+            </div>
+          </div>
+        </footer>
       </div>
     </section>
   </div>
