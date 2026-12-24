@@ -8,336 +8,386 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
 </head>
 <body>
-  <!-- Full-Viewport Initialization Loader (60-30-10 Observatory) -->
-  <div class="kronos-loader" id="kronos-loader" role="status" aria-live="polite" aria-label="Initializing KRONOS-GS telemetry observatory">
+  <!-- 60-30-10 Telemetry Handshake Loader -->
+  <div class="kronos-loader" id="kronos-loader" role="status" aria-live="polite" aria-label="Initializing KRONOS-GS telemetry">
     <div class="loader-card">
-      <div class="loader-head">
-        <svg class="loader-mark" width="36" height="36" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle class="loader-ring" cx="16" cy="16" r="13" stroke="#38BDF8" stroke-width="1.75" stroke-dasharray="60 12"/>
-          <circle cx="16" cy="16" r="5" stroke="#E2E8F0" stroke-width="1.5"/>
-          <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#38BDF8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="25.5" cy="7.5" r="2" fill="#38BDF8"/>
+      <div class="loader-brand">
+        <svg class="loader-svg" width="36" height="36" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle class="loader-ring" cx="16" cy="16" r="13" stroke="#F9572A" stroke-width="1.75" stroke-dasharray="60 12"/>
+          <circle cx="16" cy="16" r="5" stroke="#EDEDEE" stroke-width="1.5"/>
+          <path class="loader-wave" d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#F9572A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="25.5" cy="7.5" r="2" fill="#F9572A"/>
         </svg>
-        <div class="loader-titles">
-          <div class="loader-brand">KRONOS-GS</div>
-          <div class="loader-sub">Initializing telemetry observatory</div>
+        <div>
+          <div class="loader-title">KRONOS · GS</div>
+          <div class="loader-sub">Geophysical and space telemetry</div>
         </div>
         <span class="loader-pct mono" id="loader-pct">0%</span>
       </div>
-
-      <div class="loader-bar-track" aria-hidden="true">
-        <div class="loader-bar-fill" id="loader-bar-fill"></div>
-      </div>
-
-      <ul class="loader-steps" id="loader-steps">
-        <li class="loader-step is-active" data-step="api">
-          <span class="loader-step-icon" aria-hidden="true"></span>
-          <span class="loader-step-label">Telemetry API &amp; Database</span>
-          <span class="loader-step-state mono">Connecting</span>
-        </li>
-        <li class="loader-step" data-step="broker">
-          <span class="loader-step-icon" aria-hidden="true"></span>
-          <span class="loader-step-label">RabbitMQ &amp; 4x Worker Pool</span>
-          <span class="loader-step-state mono">Queued</span>
-        </li>
-        <li class="loader-step" data-step="ws">
-          <span class="loader-step-icon" aria-hidden="true"></span>
-          <span class="loader-step-label">WebSocket Live Stream</span>
-          <span class="loader-step-state mono">Queued</span>
-        </li>
+      <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+      <ul class="loader-steps">
+        <li class="loader-step" id="lstep-api"><span class="lstep-dot"></span><span>Telemetry API &amp; PostgreSQL</span><span class="lstep-state mono">Pending</span></li>
+        <li class="loader-step" id="lstep-workers"><span class="lstep-dot"></span><span>RabbitMQ &amp; 4x worker pool</span><span class="lstep-state mono">Pending</span></li>
+        <li class="loader-step" id="lstep-ws"><span class="lstep-dot"></span><span>WebSocket live stream</span><span class="lstep-state mono">Pending</span></li>
       </ul>
     </div>
   </div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-group">
-        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KRONOS-GS Logo">
-          <circle cx="16" cy="16" r="13" stroke="#38BDF8" stroke-width="1.75" stroke-dasharray="60 12"/>
-          <circle cx="16" cy="16" r="5" stroke="#E2E8F0" stroke-width="1.5"/>
-          <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#38BDF8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="25.5" cy="7.5" r="2" fill="#38BDF8"/>
-        </svg>
-        <div class="brand-text">
-          <span class="brand-name">KRONOS-GS</span>
-          <span class="brand-sub">Geophysical and space telemetry</span>
-        </div>
-      </div>
-
-      <div class="topbar-right">
-        <div class="ws-status" id="ws-status" aria-live="polite">
-          <span class="status-dot" id="ws-dot"></span>
-          <span class="ws-label" id="ws-label">Connecting</span>
-          <span class="ws-divider" aria-hidden="true"></span>
-          <span class="mono muted" id="ws-pushes">0 pushes</span>
+  <!-- App Shell (Reference 1: Fixed Left Sidebar + Fluid Main Canvas) -->
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <svg class="brand-mark" width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KRONOS-GS Logo">
+            <circle cx="16" cy="16" r="13" stroke="#F9572A" stroke-width="1.75" stroke-dasharray="60 12"/>
+            <circle cx="16" cy="16" r="5" stroke="#EDEDEE" stroke-width="1.5"/>
+            <path d="M4 16H10.5L13 11L16 21L19 13.5L21.5 16H28" stroke="#F9572A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="25.5" cy="7.5" r="2" fill="#F9572A"/>
+          </svg>
+          <span class="brand-wordmark">KRONOS · GS</span>
         </div>
 
-        <nav class="ext-links" aria-label="Observability consoles">
-          <button type="button" class="text-link" id="btn-open-grafana">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-            <span>Grafana</span>
-          </button>
-          <button type="button" class="text-link" id="btn-open-rabbitmq">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span>RabbitMQ</span>
-          </button>
-        </nav>
-
-        <div class="demo-controls" role="group" aria-label="Pipeline controls">
-          <button type="button" class="btn btn-accent" id="btn-burst">
-            <span class="btn-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            </span>
+        <!-- Primary Action Split Button (Reference 1 style) -->
+        <div class="sidebar-cta-row">
+          <button type="button" class="btn btn-ember btn-grow" id="btn-burst">
             <span class="btn-label">Burst 12 batches</span>
           </button>
-          <button type="button" class="btn btn-secondary" id="btn-bad-batch">
-            <span class="btn-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </span>
-            <span class="btn-label">Inject bad batch</span>
-          </button>
-          <button type="button" class="btn btn-secondary" id="btn-toggle-stream" aria-pressed="false">
-            <span class="btn-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-            </span>
-            <span class="btn-label" id="stream-btn-label">Pause stream</span>
+          <button type="button" class="btn btn-ember-icon" id="btn-bad-batch" title="Inject corrupt batch (3-retry DLQ test)" aria-label="Inject bad batch">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </button>
         </div>
-      </div>
-    </div>
-  </header>
 
-  <main class="shell">
-    <div class="toast-slot" id="toast-slot" role="status" aria-live="polite"></div>
-
-    <!-- Top Page Observatory Hero -->
-    <section class="hero-panel" aria-label="Global telemetry observatory">
-      <div class="hero-copy">
-        <div class="hero-meta-row">
-          <span class="hero-status-pill">
-            <span class="status-dot is-live"></span>
-            <span>Live ingestion active</span>
-          </span>
-          <span class="mono muted hero-utc" id="hero-utc-clock">--:--:-- UTC</span>
-        </div>
-
-        <h1 class="hero-title">Real-time seismic and magnetospheric telemetry</h1>
-        <p class="hero-lead">
-          Continuous ingestion from USGS seismic networks, NOAA SWPC planetary K-index feeds, and local hazard bulletins — staged raw, processed across four RabbitMQ workers, and streamed over WebSockets.
-        </p>
-
-        <div class="region-block">
-          <div class="region-header">
-            <span class="region-label">Focus region</span>
-            <span class="mono muted" id="region-active-summary">Global · All sectors</span>
-          </div>
-          <div class="region-pills" id="region-pills" role="tablist" aria-label="Select geophysical region">
-            <button type="button" class="region-pill is-active" data-region="all" role="tab" aria-selected="true">Global</button>
-            <button type="button" class="region-pill" data-region="southeast_asia" role="tab" aria-selected="false">Southeast Asia</button>
-            <button type="button" class="region-pill" data-region="north_america" role="tab" aria-selected="false">North America</button>
-            <button type="button" class="region-pill" data-region="east_asia_pacific" role="tab" aria-selected="false">East Asia</button>
-            <button type="button" class="region-pill" data-region="south_america" role="tab" aria-selected="false">South America</button>
-            <button type="button" class="region-pill" data-region="europe_mediterranean" role="tab" aria-selected="false">Europe</button>
-            <button type="button" class="region-pill" data-region="global_orbital" role="tab" aria-selected="false">Space &amp; Orbital</button>
-          </div>
-        </div>
-
-        <div class="hero-metrics-strip">
-          <div class="hero-mini">
-            <span class="hero-mini-label">Plotted epicenters</span>
-            <span class="hero-mini-val mono" id="hero-epicenters">0</span>
-          </div>
-          <div class="hero-mini">
-            <span class="hero-mini-label">Active workers</span>
-            <span class="hero-mini-val mono">4 replicas</span>
-          </div>
-          <div class="hero-mini">
-            <span class="hero-mini-label">Dead-letter queue</span>
-            <span class="hero-mini-val mono" id="hero-dlq">0 failed</span>
-          </div>
-        </div>
+        <nav class="nav-list" role="tablist" aria-label="Views">
+          <button type="button" class="nav-item is-active" data-view="dashboard" role="tab" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="pipeline" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg>
+            <span>Live pipeline</span>
+          </button>
+          <button type="button" class="nav-item" data-view="stream" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+            <span>Hazard stream</span>
+          </button>
+          <button type="button" class="nav-item" data-view="grafana" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            <span>Grafana health</span>
+          </button>
+          <button type="button" class="nav-item" data-view="rabbitmq" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>
+            <span>RabbitMQ broker</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="hero-globe-stage">
-        <canvas id="orbital-globe" aria-label="Interactive 3D wireframe globe showing live seismic epicenters"></canvas>
-        <div class="globe-overlay-bottom">
-          <span class="mono muted" id="globe-coords">Center 28.0°N · 125.0°W</span>
-          <span class="muted globe-hint">Drag to rotate</span>
+      <div class="sidebar-footer">
+        <div class="ws-pill" id="ws-status" aria-live="polite">
+          <span class="status-dot" id="ws-dot"></span>
+          <span class="ws-label" id="ws-label">Connecting</span>
+          <span class="mono muted ws-pushes" id="ws-pushes">0</span>
         </div>
+        <button type="button" class="btn btn-quiet-full" id="btn-toggle-stream" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span id="stream-btn-label">Pause stream</span>
+        </button>
+        <div class="sidebar-clock mono muted" id="utc-clock">--:--:-- UTC</div>
       </div>
-    </section>
+    </aside>
 
-    <!-- Full Working Animated Pipeline Architecture -->
-    <section class="panel pipeline-panel" aria-label="Live data engineering pipeline">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">Live event-driven pipeline</h2>
-          <p class="panel-desc" id="pipeline-status-line">Real-time batch flow from raw ingestion through competing RabbitMQ workers to WebSocket broadcast</p>
-        </div>
-        <div class="pipeline-legend">
-          <span class="legend-item"><span class="legend-swatch swatch-seismic"></span>Batch flow</span>
-          <span class="legend-item"><span class="legend-swatch swatch-nominal"></span>Committed</span>
-          <span class="legend-item"><span class="legend-swatch swatch-threshold"></span>3-retry DLQ</span>
-        </div>
-      </div>
-
-      <div class="pipeline-canvas-wrap" id="pipeline-canvas-wrap">
-        <svg class="pipeline-conduits" id="pipeline-svg" aria-hidden="true">
-          <defs>
-            <marker id="arrow-track" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 1 1 L 7 4 L 1 7 z" fill="#475569" />
-            </marker>
-            <marker id="arrow-dlq" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 1 1 L 7 4 L 1 7 z" fill="rgba(239, 68, 68, 0.72)" />
-            </marker>
-          </defs>
-          <path id="pipe-0-1" class="conduit-track" marker-end="url(#arrow-track)" />
-          <path id="pipe-1-2" class="conduit-track" marker-end="url(#arrow-track)" />
-          <path id="pipe-2-3" class="conduit-track" marker-end="url(#arrow-track)" />
-          <path id="pipe-3-4" class="conduit-track" marker-end="url(#arrow-track)" />
-          <path id="pipe-4-5" class="conduit-track" marker-end="url(#arrow-track)" />
-          <path id="pipe-dlq" class="conduit-track conduit-dlq" marker-end="url(#arrow-dlq)" />
-          <g id="packet-layer"></g>
-        </svg>
-
-        <div class="pipeline-nodes">
-          <div class="pipe-node" id="node-ingestor">
-            <div class="pipe-node-top">
-              <span class="pipe-stage">Stage 1</span>
-              <span class="pipe-dot is-nominal"></span>
+    <div class="main-stage">
+      <!-- ================= VIEW 1: DASHBOARD (Ref 1 + Ref 2) ================= -->
+      <section class="view-pane is-active" id="view-dashboard">
+        <!-- Top 4 KPI Cards (Ref 1 exact 4-up rhythm with subtle mini visual indicators) -->
+        <div class="kpi-row">
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Verified records</span>
+              <span class="kpi-delta mono" id="kpi-batches-pill">0 batches</span>
             </div>
-            <div class="pipe-name">Cron ingestor</div>
-            <div class="pipe-sub mono">USGS · NOAA · CSV</div>
-            <div class="pipe-stat mono" id="pipe-stat-ingestor">0 batches</div>
-          </div>
+            <div class="kpi-body">
+              <div>
+                <div class="kpi-value mono" id="kpi-total-events">0</div>
+                <div class="kpi-sub" id="kpi-batches-summary">Deduplicated in Postgres</div>
+              </div>
+              <svg class="kpi-mini-bars" id="kpi-bars-records" viewBox="0 0 64 34" aria-hidden="true"></svg>
+            </div>
+          </article>
 
-          <div class="pipe-node" id="node-staging">
-            <div class="pipe-node-top">
-              <span class="pipe-stage">Stage 2</span>
-              <span class="pipe-dot is-nominal"></span>
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Active alerts</span>
+              <span class="kpi-delta mono" id="kpi-alerts-pill">0 crit</span>
             </div>
-            <div class="pipe-name">Raw staging</div>
-            <div class="pipe-sub mono">/staging/raw</div>
-            <div class="pipe-stat mono" id="pipe-stat-staging">Untouched</div>
-          </div>
+            <div class="kpi-body">
+              <div>
+                <div class="kpi-value mono" id="kpi-alerts">0</div>
+                <div class="kpi-sub" id="kpi-alerts-breakdown">High and critical triggers</div>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="20" r="15" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3.5"/>
+                <circle id="kpi-alert-arc" cx="20" cy="20" r="15" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="72" transform="rotate(-90 20 20)"/>
+                <text id="kpi-alert-pct" x="20" y="23" text-anchor="middle" fill="#EDEDEE" font-family="JetBrains Mono, monospace" font-size="9">0%</text>
+              </svg>
+            </div>
+          </article>
 
-          <div class="pipe-node" id="node-rabbitmq">
-            <div class="pipe-node-top">
-              <span class="pipe-stage">Broker</span>
-              <span class="pipe-dot is-accent"></span>
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Max magnitude</span>
+              <span class="kpi-delta mono" id="kpi-mag-pill">24h peak</span>
             </div>
-            <div class="pipe-name">RabbitMQ</div>
-            <div class="pipe-sub mono">batches.raw</div>
-            <div class="pipe-stat mono" id="pipe-stat-queue">0 active</div>
-          </div>
+            <div class="kpi-body">
+              <div>
+                <div class="kpi-value mono" id="kpi-max-mag">--</div>
+                <div class="kpi-sub" id="kpi-max-mag-region">Awaiting seismic feed</div>
+              </div>
+              <svg class="kpi-gauge" viewBox="0 0 56 34" aria-hidden="true">
+                <path d="M6 30 A22 22 0 0 1 50 30" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3.5" stroke-linecap="round"/>
+                <path id="kpi-mag-arc" d="M6 30 A22 22 0 0 1 50 30" fill="none" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="35"/>
+              </svg>
+            </div>
+          </article>
 
-          <div class="pipe-node pipe-node-workers" id="node-workers">
-            <div class="pipe-node-top">
-              <span class="pipe-stage">Stage 3</span>
-              <span class="pipe-dot is-accent"></span>
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Kp-index</span>
+              <span class="kpi-delta mono" id="kpi-kp-pill">NOAA SWPC</span>
             </div>
-            <div class="pipe-name">Worker pool</div>
-            <div class="worker-chips" id="worker-chips">
-              <span class="w-chip" data-worker="worker-1">w1</span>
-              <span class="w-chip" data-worker="worker-2">w2</span>
-              <span class="w-chip" data-worker="worker-3">w3</span>
-              <span class="w-chip" data-worker="worker-4">w4</span>
+            <div class="kpi-body">
+              <div>
+                <div class="kpi-value mono" id="kpi-kp">--</div>
+                <div class="kpi-sub" id="kpi-kp-scale">Planetary magnetosphere</div>
+              </div>
+              <svg class="kpi-mini-bars" id="kpi-bars-kp" viewBox="0 0 64 34" aria-hidden="true"></svg>
             </div>
-            <div class="pipe-stat mono" id="pipe-stat-workers">4x prefetch=1</div>
-          </div>
-
-          <div class="pipe-node" id="node-storage">
-            <div class="pipe-node-top">
-              <span class="pipe-stage">Stage 4</span>
-              <span class="pipe-dot is-nominal"></span>
-            </div>
-            <div class="pipe-name">Postgres + Redis</div>
-            <div class="pipe-sub mono">Upsert · Pub/Sub</div>
-            <div class="pipe-stat mono" id="pipe-stat-db">0 rows</div>
-          </div>
-
-          <div class="pipe-node" id="node-ws">
-            <div class="pipe-node-top">
-              <span class="pipe-stage">Stage 5</span>
-              <span class="pipe-dot is-nominal" id="pipe-ws-dot"></span>
-            </div>
-            <div class="pipe-name">WebSocket UI</div>
-            <div class="pipe-sub mono">/ws/live</div>
-            <div class="pipe-stat mono" id="pipe-stat-ws">0 pushes</div>
-          </div>
+          </article>
         </div>
 
-        <div class="dlq-bar" id="node-dlq">
-          <span class="dlq-label mono">batches.dlx → batches.dlq</span>
-          <span class="dlq-desc">Failed batches route here after 3 automatic retries</span>
-          <span class="dlq-count mono" id="pipe-stat-dlq">0 in DLQ</span>
+        <!-- Asymmetric 2-Column Main Stage (Ref 1 + Ref 2: Dotted-Matrix Map Left + Recent Activity Right) -->
+        <div class="dashboard-split">
+          <article class="card map-card">
+            <div class="card-header">
+              <div>
+                <h1 class="card-title">Seismic &amp; orbital hazard map</h1>
+                <p class="card-sub" id="region-active-summary">Global · all monitored tectonic and orbital sectors</p>
+              </div>
+              <div class="region-select-wrap">
+                <label for="region-select" class="sr-only">Focus region</label>
+                <select id="region-select" class="select-control">
+                  <option value="all">Global (All sectors)</option>
+                  <option value="southeast_asia">Southeast Asia</option>
+                  <option value="north_america">North America</option>
+                  <option value="east_asia_pacific">East Asia &amp; Pacific</option>
+                  <option value="south_america">South America</option>
+                  <option value="europe_mediterranean">Europe &amp; Mediterranean</option>
+                  <option value="global_orbital">Space &amp; Orbital</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Ref 2 Dotted-Matrix World Map Canvas with Compass Rose & Zoom Controls -->
+            <div class="map-stage">
+              <canvas id="hazard-map-canvas" aria-label="Interactive dotted-matrix world map showing live seismic epicenters"></canvas>
+
+              <!-- Minimalist Compass Rose (Ref 2) -->
+              <svg class="map-compass" width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <circle cx="24" cy="24" r="18" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+                <path d="M24 6L26.5 21.5L24 24L21.5 21.5L24 6Z" fill="#F9572A"/>
+                <path d="M24 42L21.5 26.5L24 24L26.5 26.5L24 42Z" fill="rgba(255,255,255,0.35)"/>
+                <path d="M6 24L21.5 21.5L24 24L21.5 26.5L6 24Z" fill="rgba(255,255,255,0.25)"/>
+                <path d="M42 24L26.5 26.5L24 24L26.5 21.5L42 24Z" fill="rgba(255,255,255,0.25)"/>
+                <text x="24" y="4.5" text-anchor="middle" fill="#EDEDEE" font-family="JetBrains Mono, monospace" font-size="6.5">N</text>
+              </svg>
+
+              <!-- Map Hover Readout -->
+              <div class="map-readout mono" id="map-hover-readout">Hover or click any epicenter cluster to inspect</div>
+
+              <!-- Zoom & Recenter Controls (Ref 2) -->
+              <div class="map-zoom-controls">
+                <button type="button" class="map-ctrl-btn" id="map-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+                <button type="button" class="map-ctrl-btn" id="map-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+                <button type="button" class="map-ctrl-btn" id="map-recenter" title="Reset view" aria-label="Reset map view">◎</button>
+              </div>
+            </div>
+
+            <!-- Ranked Regional Bar Breakdown directly under map (Ref 1 exact pattern) -->
+            <div class="region-bars" id="region-bars"></div>
+          </article>
+
+          <!-- Right Column: Recent Activity Feed (Ref 1 exact stacked card list) -->
+          <article class="card activity-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent activity</h2>
+                <p class="card-sub">Live seismic alerts and worker commits</p>
+              </div>
+              <div class="segmented-mini" role="tablist" aria-label="Activity filter">
+                <button type="button" class="seg-mini is-active" data-activity="all">All</button>
+                <button type="button" class="seg-mini" data-activity="alerts">Alerts</button>
+                <button type="button" class="seg-mini" data-activity="batches">Batches</button>
+              </div>
+            </div>
+            <div class="activity-list" id="activity-list">
+              <div class="empty-state">Waiting for live telemetry events</div>
+            </div>
+          </article>
         </div>
-      </div>
-    </section>
 
-    <!-- Primary KPI Strip -->
-    <section class="kpi-grid" aria-label="Key telemetry indicators">
-      <article class="kpi-card">
-        <div class="kpi-label">Max seismic magnitude</div>
-        <div class="kpi-figure mono" id="kpi-max-mag">--</div>
-        <div class="kpi-meta" id="kpi-max-mag-region">Awaiting seismic feed</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-label">Geomagnetic Kp-index</div>
-        <div class="kpi-figure mono" id="kpi-kp">--</div>
-        <div class="kpi-meta" id="kpi-kp-scale">Awaiting NOAA SWPC feed</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-label">Active alerts</div>
-        <div class="kpi-figure mono" id="kpi-alerts">0</div>
-        <div class="kpi-meta" id="kpi-alerts-breakdown">High and critical threshold</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-label">Verified records stored</div>
-        <div class="kpi-figure mono" id="kpi-total-events">0</div>
-        <div class="kpi-meta" id="kpi-batches-summary">0 batches committed</div>
-      </article>
-    </section>
-
-    <!-- Main Telemetry Grid (8/4 Split) -->
-    <section class="telemetry-grid">
-      <div class="col-primary">
-        <article class="panel chart-panel">
-          <div class="panel-header">
+        <!-- Compact Inline Animated Pipeline Preview Strip -->
+        <article class="card pipeline-card">
+          <div class="card-header">
             <div>
-              <h2 class="panel-title">Magnitude and Kp-index timeline</h2>
-              <p class="panel-desc" id="chart-hover-readout">Recent seismic readings and planetary geomagnetic index in UTC</p>
+              <h2 class="card-title">Live event-driven pipeline</h2>
+              <p class="card-sub" id="pipeline-status-line">Cron ingestor → Raw staging → RabbitMQ → 4x workers → PostgreSQL &amp; Redis → WebSocket UI</p>
             </div>
-            <div class="chart-legend">
-              <span class="legend-item"><span class="legend-swatch swatch-seismic"></span>Seismic (Mw)</span>
-              <span class="legend-item"><span class="legend-swatch swatch-space"></span>Kp-index</span>
-              <span class="legend-item"><span class="legend-swatch swatch-threshold"></span>Alert line</span>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch swatch-ember"></span>Active batch</span>
+              <span class="legend-item"><span class="legend-swatch swatch-nominal"></span>Committed</span>
+              <span class="legend-item"><span class="legend-swatch swatch-critical"></span>3-retry DLQ</span>
+            </div>
+          </div>
+
+          <div class="pipeline-canvas-wrap" id="pipeline-canvas-wrap">
+            <svg class="pipeline-conduits" id="pipeline-svg" aria-hidden="true">
+              <defs>
+                <marker id="arrow-track" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#6E7685" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="arrow-dlq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#EF4444" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+              <g id="conduit-layer">
+                <path id="pipe-0-1" class="conduit-track" marker-end="url(#arrow-track)" />
+                <path id="pipe-1-2" class="conduit-track" marker-end="url(#arrow-track)" />
+                <path id="pipe-2-3" class="conduit-track" marker-end="url(#arrow-track)" />
+                <path id="pipe-3-4" class="conduit-track" marker-end="url(#arrow-track)" />
+                <path id="pipe-4-5" class="conduit-track" marker-end="url(#arrow-track)" />
+                <path id="pipe-dlq" class="conduit-track conduit-dlq" marker-end="url(#arrow-dlq)" />
+              </g>
+              <g id="packet-layer"></g>
+            </svg>
+
+            <div class="pipeline-nodes">
+              <div class="pipe-node" id="node-ingestor">
+                <div class="pipe-node-top"><span class="pipe-stage">Stage 1</span><span class="pipe-dot is-nominal"></span></div>
+                <div class="pipe-name">Cron ingestor</div>
+                <div class="pipe-sub mono">USGS · NOAA · CSV</div>
+                <div class="pipe-stat mono" id="pipe-stat-ingestor">0 batches</div>
+              </div>
+              <div class="pipe-node" id="node-staging">
+                <div class="pipe-node-top"><span class="pipe-stage">Stage 2</span><span class="pipe-dot is-nominal"></span></div>
+                <div class="pipe-name">Raw staging</div>
+                <div class="pipe-sub mono">/staging/raw</div>
+                <div class="pipe-stat mono" id="pipe-stat-staging">0 files</div>
+              </div>
+              <div class="pipe-node" id="node-rabbitmq">
+                <div class="pipe-node-top"><span class="pipe-stage">Broker</span><span class="pipe-dot is-ember"></span></div>
+                <div class="pipe-name">RabbitMQ</div>
+                <div class="pipe-sub mono">batches.raw</div>
+                <div class="pipe-stat mono" id="pipe-stat-queue">0 in flight</div>
+              </div>
+              <div class="pipe-node" id="node-workers">
+                <div class="pipe-node-top"><span class="pipe-stage">Stage 3</span><span class="pipe-dot is-ember"></span></div>
+                <div class="pipe-name">Worker pool</div>
+                <div class="worker-chips">
+                  <span class="w-chip" data-worker="worker-1">w1</span>
+                  <span class="w-chip" data-worker="worker-2">w2</span>
+                  <span class="w-chip" data-worker="worker-3">w3</span>
+                  <span class="w-chip" data-worker="worker-4">w4</span>
+                </div>
+                <div class="pipe-stat mono">4x prefetch=1</div>
+              </div>
+              <div class="pipe-node" id="node-storage">
+                <div class="pipe-node-top"><span class="pipe-stage">Stage 4</span><span class="pipe-dot is-nominal"></span></div>
+                <div class="pipe-name">Postgres + Redis</div>
+                <div class="pipe-sub mono">Upsert · Pub/Sub</div>
+                <div class="pipe-stat mono" id="pipe-stat-db">0 rows</div>
+              </div>
+              <div class="pipe-node" id="node-ws">
+                <div class="pipe-node-top"><span class="pipe-stage">Stage 5</span><span class="pipe-dot is-nominal"></span></div>
+                <div class="pipe-name">WebSocket UI</div>
+                <div class="pipe-sub mono">/ws/live</div>
+                <div class="pipe-stat mono" id="pipe-stat-ws">0 pushes</div>
+              </div>
+            </div>
+
+            <div class="dlq-bar" id="node-dlq">
+              <span class="dlq-label mono">batches.dlx → batches.dlq</span>
+              <span class="dlq-desc">Corrupt batches retry 3 times with backoff before dead-letter routing</span>
+              <span class="dlq-count mono" id="pipe-stat-dlq">0 in DLQ</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= VIEW 2: LIVE PIPELINE + BATCH LEDGER ================= -->
+      <section class="view-pane" id="view-pipeline">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Pipeline execution ledger</h1>
+            <p class="view-sub">Per-batch lifecycle tracking from raw staging to idempotent PostgreSQL commit or DLQ</p>
+          </div>
+        </div>
+        <article class="card">
+          <div class="table-scroll">
+            <table class="telemetry-table">
+              <thead>
+                <tr>
+                  <th>Batch ID</th>
+                  <th>Source</th>
+                  <th>Worker</th>
+                  <th>Status</th>
+                  <th class="num">Rows</th>
+                  <th class="num">Retries</th>
+                  <th>Updated UTC</th>
+                  <th>Error / DLQ reason</th>
+                </tr>
+              </thead>
+              <tbody id="batches-tbody">
+                <tr class="empty-row"><td colspan="8">No batches recorded yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================= VIEW 3: HAZARD STREAM & TIMELINE ================= -->
+      <section class="view-pane" id="view-stream">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Hazard stream &amp; timeline</h1>
+            <p class="view-sub" id="stream-scope-desc">Deduplicated records committed to PostgreSQL and streamed over Redis</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Filter telemetry source">
+            <button type="button" class="seg-btn is-active" data-source="all">All</button>
+            <button type="button" class="seg-btn" data-source="seismic">Seismic</button>
+            <button type="button" class="seg-btn" data-source="space">Space</button>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Magnitude and Kp-index timeline</h2>
+              <p class="card-sub" id="chart-hover-readout">Chronological seismic magnitudes and planetary Kp-index in UTC</p>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch swatch-ember"></span>Seismic (Mw)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-amber"></span>Kp-index</span>
+              <span class="legend-item"><span class="legend-swatch swatch-critical"></span>Alert line 4.5</span>
             </div>
           </div>
           <div class="chart-wrap">
-            <svg id="timeline-chart" viewBox="0 0 880 280" preserveAspectRatio="none" role="img" aria-label="Live seismic magnitude and geomagnetic Kp-index chart"></svg>
+            <svg id="timeline-chart" viewBox="0 0 960 280" preserveAspectRatio="none" role="img" aria-label="Magnitude and Kp-index timeline"></svg>
           </div>
         </article>
 
-        <article class="panel table-panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Live hazard stream</h2>
-              <p class="panel-desc" id="stream-scope-desc">Deduplicated records committed to PostgreSQL and broadcast over Redis</p>
-            </div>
-            <div class="segmented" role="tablist" aria-label="Filter telemetry source">
-              <button type="button" class="seg-btn is-active" data-source="all" role="tab" aria-selected="true">All</button>
-              <button type="button" class="seg-btn" data-source="seismic" role="tab" aria-selected="false">Seismic</button>
-              <button type="button" class="seg-btn" data-source="space" role="tab" aria-selected="false">Space</button>
-            </div>
-          </div>
-
+        <article class="card">
           <div class="table-scroll">
             <table class="telemetry-table">
               <thead>
@@ -352,87 +402,175 @@
                 </tr>
               </thead>
               <tbody id="events-tbody">
-                <tr class="empty-row">
-                  <td colspan="7">Waiting for telemetry records from ingestion pipeline</td>
-                </tr>
+                <tr class="empty-row"><td colspan="7">Waiting for telemetry records</td></tr>
               </tbody>
             </table>
           </div>
         </article>
-      </div>
+      </section>
 
-      <aside class="col-secondary">
-        <article class="panel side-panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Priority alerts</h2>
-              <p class="panel-desc">High and critical threshold triggers</p>
-            </div>
-            <span class="mono muted count-meta" id="alerts-count-meta">0 active</span>
+      <!-- ================= VIEW 4: GRAFANA HEALTH (Reference 3 exact layout!) ================= -->
+      <section class="view-pane" id="view-grafana">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Grafana // Pipeline Health</h1>
+            <p class="view-sub">Live Prometheus-compatible worker metrics, capacity meter, and source distribution</p>
           </div>
-          <div class="feed-list" id="alerts-list">
-            <div class="empty-state">No high or critical alerts in current scope</div>
-          </div>
-        </article>
-
-        <article class="panel side-panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Recent batch ledger</h2>
-              <p class="panel-desc">RabbitMQ worker commits and DLQ state</p>
-            </div>
-            <span class="mono muted count-meta" id="batches-count-meta">0 recent</span>
-          </div>
-          <div class="feed-list" id="batches-list">
-            <div class="empty-state">No batches recorded yet</div>
-          </div>
-        </article>
-      </aside>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-      <span class="muted">KRONOS-GS Geophysical and Space Telemetry Pipeline</span>
-      <span class="mono muted" id="utc-clock">--:--:-- UTC</span>
-    </div>
-  </footer>
-
-  <!-- In-App Observability Drawer (Grafana + RabbitMQ live via /api/observability) -->
-  <div class="drawer-backdrop" id="obs-drawer-backdrop" hidden>
-    <aside class="obs-drawer" id="obs-drawer" role="dialog" aria-modal="true" aria-labelledby="obs-drawer-title">
-      <div class="drawer-header">
-        <div class="drawer-title-group">
-          <h2 class="drawer-title" id="obs-drawer-title">Grafana observability</h2>
-          <span class="mono muted drawer-ts" id="obs-drawer-ts">Syncing snapshot</span>
-        </div>
-        <div class="drawer-header-actions">
-          <a href="http://localhost:3000" target="_blank" rel="noopener noreferrer" class="text-link drawer-ext-link" id="obs-ext-link">
-            <span id="obs-ext-label">Open external (:3000)</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          <a href="http://localhost:3000" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">
+            <span>External Grafana (:3000)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
           </a>
-          <button type="button" class="icon-btn" id="obs-refresh-btn" aria-label="Refresh observability data">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          </button>
-          <button type="button" class="icon-btn" id="obs-close-btn" aria-label="Close console">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
         </div>
-      </div>
 
-      <div class="drawer-tabs-bar">
-        <div class="segmented" role="tablist" aria-label="Observability console view">
-          <button type="button" class="seg-btn is-active" data-obs-tab="grafana" role="tab" aria-selected="true">Grafana metrics</button>
-          <button type="button" class="seg-btn" data-obs-tab="rabbitmq" role="tab" aria-selected="false">RabbitMQ broker</button>
+        <!-- Ref 3 Top Telemetry Trio -->
+        <div class="graf-top-grid">
+          <article class="card graf-card">
+            <div class="graf-card-head">
+              <div>
+                <div class="graf-title">Batch throughput</div>
+                <div class="graf-sub">Per-worker committed batches</div>
+              </div>
+              <span class="lime-pill mono" id="graf-throughput-pill">0 total</span>
+            </div>
+            <svg class="graf-bar-chart" id="graf-worker-bars" viewBox="0 0 360 110" aria-label="Batches per worker chart"></svg>
+          </article>
+
+          <article class="card graf-card">
+            <div class="graf-card-head">
+              <div>
+                <div class="graf-title">Worker pool availability</div>
+                <div class="graf-sub">Active RabbitMQ consumers</div>
+              </div>
+              <span class="mono muted" id="graf-workers-ratio">4 / 4</span>
+            </div>
+            <div class="graf-big-stat mono" id="graf-availability-pct">100%</div>
+            <div class="graf-pill-bar">
+              <div class="graf-pill-fill" id="graf-availability-fill" style="width:100%"></div>
+            </div>
+            <div class="graf-foot mono muted">Target: 4 replicas · prefetch=1</div>
+          </article>
+
+          <article class="card graf-card">
+            <div class="graf-card-head">
+              <div>
+                <div class="graf-title">Dead-letter &amp; alerts</div>
+                <div class="graf-sub">Failed batches after 3 retries</div>
+              </div>
+              <span class="mono" id="graf-dlq-badge">OK</span>
+            </div>
+            <div class="graf-big-stat mono" id="graf-dlq-count">0</div>
+            <div class="graf-alerts-mini" id="graf-alerts-mini"></div>
+          </article>
         </div>
-      </div>
 
-      <div class="drawer-body" id="obs-drawer-body">
-        <div class="empty-state">Loading live observability metrics</div>
-      </div>
-    </aside>
+        <!-- Ref 3 Bottom 3-Column Bento Report -->
+        <div class="graf-report-grid">
+          <!-- Col 1: Overview KPI Table (Ref 3) -->
+          <article class="card graf-card">
+            <div class="graf-card-head">
+              <div>
+                <div class="graf-title">Overview KPI</div>
+                <div class="graf-sub">Live pipeline health ledger</div>
+              </div>
+            </div>
+            <table class="graf-kpi-table">
+              <thead>
+                <tr><th>Metric</th><th class="num">Value</th><th>Status</th></tr>
+              </thead>
+              <tbody id="graf-kpi-tbody"></tbody>
+            </table>
+          </article>
+
+          <!-- Col 2: Segmented Vertical-Bar Capacity Meter (Ref 3 exact signature!) -->
+          <article class="card graf-card">
+            <div class="graf-card-head">
+              <div>
+                <div class="graf-title">Pipeline success rate</div>
+                <div class="graf-sub">Committed vs total batches</div>
+              </div>
+            </div>
+            <div class="graf-big-stat mono" id="graf-success-pct">100%</div>
+            <div class="segmented-meter" id="graf-segmented-meter" aria-hidden="true"></div>
+            <div class="graf-foot" id="graf-success-caption">All ingested batches processed cleanly</div>
+          </article>
+
+          <!-- Col 3: Source Distribution Donut Ring (Ref 3 exact signature!) -->
+          <article class="card graf-card">
+            <div class="graf-card-head">
+              <div>
+                <div class="graf-title">Source distribution</div>
+                <div class="graf-sub">Records stored by telemetry feed</div>
+              </div>
+            </div>
+            <div class="graf-donut-wrap">
+              <ul class="graf-donut-legend" id="graf-donut-legend"></ul>
+              <div class="graf-donut-stage">
+                <svg viewBox="0 0 120 120" class="graf-donut-svg" id="graf-donut-svg" aria-label="Telemetry source distribution"></svg>
+                <div class="graf-donut-center">
+                  <div class="mono graf-donut-total" id="graf-donut-total">0</div>
+                  <div class="graf-donut-label">Records</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 5: RABBITMQ BROKER ================= -->
+      <section class="view-pane" id="view-rabbitmq">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">RabbitMQ // Queues &amp; DLQ</h1>
+            <p class="view-sub">Live broker topology, consumer prefetch, and dead-letter inspection</p>
+          </div>
+          <a href="http://localhost:15672" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">
+            <span>External RabbitMQ (:15672)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </div>
+
+        <div class="kpi-row">
+          <article class="kpi-card">
+            <div class="kpi-head"><span class="kpi-label">batches.raw depth</span></div>
+            <div class="kpi-value mono" id="rmq-raw-depth">0</div>
+            <div class="kpi-sub">Durable work queue</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-head"><span class="kpi-label">batches.dlq depth</span></div>
+            <div class="kpi-value mono" id="rmq-dlq-depth">0</div>
+            <div class="kpi-sub">Dead-letter exchange</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-head"><span class="kpi-label">Active consumers</span></div>
+            <div class="kpi-value mono" id="rmq-consumers">4</div>
+            <div class="kpi-sub">prefetch_count = 1</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-head"><span class="kpi-label">Manual acks committed</span></div>
+            <div class="kpi-value mono" id="rmq-acked">0</div>
+            <div class="kpi-sub">Acked strictly post-DB commit</div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dead-letter queue messages (batches.dlq)</h2>
+              <p class="card-sub">Payloads routed via batches.dlx after exhausting 3 automatic retries</p>
+            </div>
+            <button type="button" class="btn btn-quiet" id="btn-rmq-inject">Inject bad batch</button>
+          </div>
+          <div class="dlq-list" id="rmq-dlq-list">
+            <div class="empty-state">No dead-letter messages in batches.dlq</div>
+          </div>
+        </article>
+      </section>
+    </div>
   </div>
 
-  <script type="module" src="/app.js"></script>
+  <!-- Zero-Shift Floating Toast -->
+  <div class="toast-slot" id="toast-slot" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js?v=4"></script>
 </body>
 </html>
