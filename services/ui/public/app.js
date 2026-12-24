@@ -1021,6 +1021,36 @@ function renderObservability() {
   els.rmqDlqDepth.textContent = String(d.queue_depth_dlq);
   els.rmqConsumers.textContent = String(d.workers_online);
   els.rmqAcked.textContent = String(d.batches_done);
+
+  const dlqBindBadge = document.getElementById("rmq-dlq-bind-badge");
+  if (dlqBindBadge) dlqBindBadge.textContent = `${d.queue_depth_dlq} MSG`;
+  const dlqCountLabel = document.getElementById("rmq-dlq-count-label");
+  if (dlqCountLabel) dlqCountLabel.textContent = `${d.queue_depth_dlq} messages`;
+
+  const rmqWorkersTbody = document.getElementById("rmq-workers-tbody");
+  if (rmqWorkersTbody) {
+    rmqWorkersTbody.innerHTML = workers.map((w) => `
+      <tr>
+        <td class="mono">${escapeHtml(w.worker_id)}</td>
+        <td class="num mono">${Number(w.done || 0)}</td>
+        <td class="num mono" style="color:${w.failed > 0 ? "#EF4444" : "inherit"}">${Number(w.failed || 0)}</td>
+        <td class="num mono muted">${Number(w.rows || 0)}</td>
+      </tr>
+    `).join("");
+  }
+
+  // Dedicated Pipeline Architecture Diagram live counters
+  const afIng = document.getElementById("af-stat-ingestor");
+  const afRaw = document.getElementById("af-stat-raw");
+  const afDb = document.getElementById("af-stat-db");
+  const afWs = document.getElementById("af-stat-ws");
+  const afDlq = document.getElementById("af-stat-dlq");
+  if (afIng) afIng.textContent = `${d.batches_done + d.batches_failed} batches`;
+  if (afRaw) afRaw.textContent = `${d.queue_depth_raw} queued`;
+  if (afDb) afDb.textContent = `${Number(d.total_rows).toLocaleString()} rows`;
+  if (afWs) afWs.textContent = `${state.pushCount} pushes`;
+  if (afDlq) afDlq.textContent = `${d.queue_depth_dlq} failed batches`;
+
   const dlqs = d.dlq_messages || [];
   els.rmqDlqList.innerHTML = dlqs.length
     ? dlqs.map((m) => `
@@ -1311,14 +1341,17 @@ function bindEvents() {
     });
   });
 
-  els.btnBurst.addEventListener("click", (e) => {
-    addRipple(els.btnBurst, e);
-    runActionButton(els.btnBurst, "Queuing 12...", "12 queued", async () => {
+  const doBurst = (btn, e) => {
+    addRipple(btn, e);
+    runActionButton(btn, "Queuing 12...", "12 queued", async () => {
       const r = await fetch("/api/demo/burst?count=12", { method: "POST" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       showToast("Queued 12 telemetry batches to batches.raw");
     });
-  });
+  };
+  els.btnBurst.addEventListener("click", (e) => doBurst(els.btnBurst, e));
+  document.getElementById("btn-pipe-burst")?.addEventListener("click", (e) => doBurst(e.currentTarget, e));
+  document.getElementById("btn-rmq-burst")?.addEventListener("click", (e) => doBurst(e.currentTarget, e));
 
   const doBadBatch = (btn, e) => {
     addRipple(btn, e);
@@ -1330,6 +1363,7 @@ function bindEvents() {
     });
   };
   els.btnBadBatch.addEventListener("click", (e) => doBadBatch(els.btnBadBatch, e));
+  document.getElementById("btn-pipe-bad")?.addEventListener("click", (e) => doBadBatch(e.currentTarget, e));
   els.btnRmqInject.addEventListener("click", (e) => doBadBatch(els.btnRmqInject, e));
 
   els.btnToggleStream.addEventListener("click", (e) => {

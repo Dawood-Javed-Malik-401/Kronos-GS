@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
 </head>
 <body>
   <!-- 60-30-10 Telemetry Handshake Loader -->
@@ -83,53 +83,56 @@
 
       <div class="lp-hero-bottom">
         <p class="lp-hero-desc">
-          KRONOS-GS ingests live global seismic events, NOAA space weather, and local hazard bulletins — staged raw, processed idempotently, and streamed at 60fps.
+          Continuous ingestion from USGS seismic networks, NOAA SWPC planetary K-index feeds, and local hazard bulletins — staged untouched, deduplicated in PostgreSQL, and streamed over WebSockets.
         </p>
         <div class="lp-hero-ctas">
-          <button type="button" class="btn btn-lime btn-lg" id="btn-cover-launch">
-            <span>Launch console</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          <button type="button" class="btn btn-ember btn-lg" id="btn-cover-launch">
+            <span>Enter observatory</span>
+            <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="btn btn-glass btn-lg" id="btn-cover-pipeline-cta" data-launch="pipeline">
+            <span>Inspect pipeline</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Editorial Statement + 4 Roman-Numeral Live Metric Cards (Video 00:04-00:05) -->
+    <!-- Section 2: Telemetry Overview + 4 Live Metric Cards -->
     <section class="lp-section lp-statement-sec" id="lp-architecture">
       <div class="lp-container">
         <div class="lp-statement-grid">
           <div>
-            <span class="lp-lime-tag mono">Live Telemetry ↗</span>
+            <span class="lp-ember-tag mono">LIVE TELEMETRY</span>
           </div>
           <h2 class="lp-statement-text" id="lp-reveal-text">
-            Built on the principles of fault tolerance, idempotency, and real-time observability. KRONOS-GS is an event-driven geophysical ops console designed to scale cleanly across competing workers.
+            Fault-tolerant geophysical ingestion engineered for competing RabbitMQ workers, idempotent PostgreSQL upserts, and sub-second WebSocket visibility.
           </h2>
         </div>
 
         <div class="lp-roman-grid">
           <article class="lp-roman-card" data-launch="dashboard">
-            <div class="lp-roman-head"><span class="mono muted">I.</span><span class="muted">Verified records</span></div>
+            <div class="lp-roman-head"><span class="mono muted">01</span><span class="muted">Verified records</span></div>
             <div class="lp-roman-foot">
               <span class="lp-roman-val mono" id="cover-stat-records">--</span>
               <span class="lp-roman-arrow">↗</span>
             </div>
           </article>
           <article class="lp-roman-card" data-launch="dashboard">
-            <div class="lp-roman-head"><span class="mono muted">II.</span><span class="muted">Peak magnitude</span></div>
+            <div class="lp-roman-head"><span class="mono muted">02</span><span class="muted">Peak magnitude</span></div>
             <div class="lp-roman-foot">
               <span class="lp-roman-val mono" id="cover-stat-mag">--</span>
               <span class="lp-roman-arrow">↗</span>
             </div>
           </article>
           <article class="lp-roman-card" data-launch="grafana">
-            <div class="lp-roman-head"><span class="mono muted">III.</span><span class="muted">Geomagnetic Kp</span></div>
+            <div class="lp-roman-head"><span class="mono muted">03</span><span class="muted">Geomagnetic Kp</span></div>
             <div class="lp-roman-foot">
               <span class="lp-roman-val mono" id="cover-stat-kp">--</span>
               <span class="lp-roman-arrow">↗</span>
             </div>
           </article>
           <article class="lp-roman-card" data-launch="rabbitmq">
-            <div class="lp-roman-head"><span class="mono muted">IV.</span><span class="muted">Active workers</span></div>
+            <div class="lp-roman-head"><span class="mono muted">04</span><span class="muted">Active workers</span></div>
             <div class="lp-roman-foot">
               <span class="lp-roman-val mono">4x</span>
               <span class="lp-roman-arrow">↗</span>
@@ -139,43 +142,43 @@
       </div>
     </section>
 
-    <!-- Section 3: 3 Live 4K/60fps Procedural Particle & Wireframe Canvases (Video 00:06-00:07) -->
+    <!-- Section 3: 3 Live 4K/60fps Procedural Telemetry Canvases -->
     <section class="lp-section lp-pillars-sec">
       <div class="lp-container">
         <div class="lp-center-head">
           <h2 class="lp-display-h2">
-            Everything you need to<br />
-            <span class="lp-stroke-text">monitor planetary</span> hazards
+            Planetary telemetry,<br />
+            <span class="lp-stroke-text">engineered end to end</span>
           </h2>
-          <p class="lp-center-sub">From untouched raw staging to idempotent PostgreSQL commits and instant WebSocket delivery.</p>
+          <p class="lp-center-sub">Decoupled ingestion, durable queuing, and real-time browser streaming.</p>
         </div>
 
         <div class="lp-pillars-grid">
           <article class="lp-pillar-card">
             <div class="lp-canvas-box"><canvas id="lp-canvas-wave" aria-hidden="true"></canvas></div>
-            <h3 class="lp-pillar-title">Ingest in real time</h3>
-            <p class="lp-pillar-desc">Cron-scheduled USGS GeoJSON, NOAA SWPC planetary K-index, and drop-in CSV bulletins staged untouched.</p>
+            <h3 class="lp-pillar-title">Raw seismic &amp; solar capture</h3>
+            <p class="lp-pillar-desc">USGS GeoJSON, NOAA SWPC Kp-index, and CSV drop-in bulletins persisted byte-for-byte in staging.</p>
           </article>
           <article class="lp-pillar-card">
             <div class="lp-canvas-box"><canvas id="lp-canvas-layers" aria-hidden="true"></canvas></div>
-            <h3 class="lp-pillar-title">Unify data and queues</h3>
-            <p class="lp-pillar-desc">Durable RabbitMQ routing across 4 competing workers with 3-retry backoff and dead-letter protection.</p>
+            <h3 class="lp-pillar-title">RabbitMQ &amp; 4x worker pool</h3>
+            <p class="lp-pillar-desc">Competing consumers with prefetch=1, post-commit manual acks, 3-retry backoff, and dead-letter routing.</p>
           </article>
           <article class="lp-pillar-card">
             <div class="lp-canvas-box"><canvas id="lp-canvas-vortex" aria-hidden="true"></canvas></div>
-            <h3 class="lp-pillar-title">Observe continuously</h3>
-            <p class="lp-pillar-desc">Auto-provisioned Prometheus scraping, Grafana health dashboards, and Redis Pub/Sub live streaming.</p>
+            <h3 class="lp-pillar-title">Prometheus &amp; live broadcast</h3>
+            <p class="lp-pillar-desc">Auto-discovered worker metrics, provisioned Grafana alerts, and Redis Pub/Sub WebSocket frames.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Interactive Accordion + Giant Hover-Invert Navigation Footer (Video 00:18-00:22) -->
+    <!-- Section 4: Architecture Guarantees + Direct Navigation -->
     <section class="lp-section lp-faq-sec">
       <div class="lp-container">
         <div class="lp-center-head">
-          <h2 class="lp-display-h2">Give your pipeline a <span class="lp-stroke-text">control room</span></h2>
-          <p class="lp-center-sub">Single-command Docker deployment with zero manual provisioning.</p>
+          <h2 class="lp-display-h2">Pipeline <span class="lp-stroke-text">guarantees</span></h2>
+          <p class="lp-center-sub">Verified fault tolerance, idempotency, and dead-letter isolation.</p>
         </div>
 
         <div class="lp-accordion" id="lp-accordion">
@@ -523,15 +526,158 @@
         </article>
       </section>
 
-      <!-- ================= VIEW 2: LIVE PIPELINE + BATCH LEDGER ================= -->
+      <!-- ================= VIEW 2: DEDICATED PIPELINE FLOW DIAGRAM + LEDGER ================= -->
       <section class="view-pane" id="view-pipeline">
         <div class="view-header">
           <div>
-            <h1 class="view-title">Pipeline execution ledger</h1>
-            <p class="view-sub">Per-batch lifecycle tracking from raw staging to idempotent PostgreSQL commit or DLQ</p>
+            <h1 class="view-title">Data pipeline architecture</h1>
+            <p class="view-sub">Live end-to-end schematic from USGS/NOAA ingestion to PostgreSQL commits and DLQ isolation</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" class="btn btn-ember" id="btn-pipe-burst">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>Burst 12 batches</span>
+            </button>
+            <button type="button" class="btn btn-glass" id="btn-pipe-bad">
+              <span>Inject bad batch</span>
+            </button>
           </div>
         </div>
+
+        <!-- Dedicated Interactive Architectural Flow Diagram -->
+        <article class="card arch-diagram-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live topology flow</h2>
+              <p class="card-sub">Animated message routing across staging, broker queues, competing workers, and persistence</p>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch swatch-ember"></span>Raw batch</span>
+              <span class="legend-item"><span class="legend-swatch swatch-nominal"></span>Committed event</span>
+              <span class="legend-item"><span class="legend-swatch swatch-critical"></span>DLQ (3 retries)</span>
+            </div>
+          </div>
+
+          <div class="arch-flow-stage">
+            <svg class="arch-svg" viewBox="0 0 1120 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="KRONOS-GS Pipeline Flow Diagram">
+              <defs>
+                <marker id="arch-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#6E7685" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="arch-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#EF4444" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+                <marker id="arch-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#10B981" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+
+              <!-- Connecting Paths -->
+              <path id="af-1" class="af-path" d="M 164 88 L 214 88" marker-end="url(#arch-arr)"/>
+              <path id="af-2" class="af-path" d="M 358 88 L 408 88" marker-end="url(#arch-arr)"/>
+              <path id="af-3" class="af-path" d="M 552 88 L 602 88" marker-end="url(#arch-arr)"/>
+              <path id="af-4" class="af-path af-path-ok" d="M 766 70 C 796 70, 796 54, 824 54" marker-end="url(#arch-arr-green)"/>
+              <path id="af-5" class="af-path af-path-ok" d="M 766 106 C 796 106, 796 130, 824 130" marker-end="url(#arch-arr-green)"/>
+              <path id="af-6" class="af-path af-path-ok" d="M 960 130 C 986 130, 986 92, 1002 92" marker-end="url(#arch-arr-green)"/>
+              <!-- DLQ Retry / Failure Branch -->
+              <path id="af-dlq" class="af-path af-path-dlq" d="M 684 148 L 684 224 L 556 224" marker-end="url(#arch-arr-red)"/>
+
+              <!-- Animated Live Flow Dots (60fps SMIL) -->
+              <circle r="3.5" fill="#F9572A"><animateMotion dur="2.1s" repeatCount="indefinite" path="M 164 88 L 214 88"/></circle>
+              <circle r="3.5" fill="#F9572A"><animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite" path="M 358 88 L 408 88"/></circle>
+              <circle r="3.5" fill="#F9572A"><animateMotion dur="2.1s" begin="0.8s" repeatCount="indefinite" path="M 552 88 L 602 88"/></circle>
+              <circle r="3.5" fill="#10B981"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M 766 70 C 796 70, 796 54, 824 54"/></circle>
+              <circle r="3.5" fill="#10B981"><animateMotion dur="2.2s" begin="1.3s" repeatCount="indefinite" path="M 766 106 C 796 106, 796 130, 824 130"/></circle>
+              <circle r="3.5" fill="#10B981"><animateMotion dur="2.2s" begin="1.6s" repeatCount="indefinite" path="M 960 130 C 986 130, 986 92, 1002 92"/></circle>
+              <circle r="3" fill="#EF4444"><animateMotion dur="3.4s" repeatCount="indefinite" path="M 684 148 L 684 224 L 556 224"/></circle>
+
+              <!-- Node 1: Sources & Cron Ingestor -->
+              <g class="af-node" transform="translate(16, 36)">
+                <rect width="148" height="104" rx="10" fill="#0E1117" stroke="rgba(255,255,255,0.12)"/>
+                <circle cx="132" cy="18" r="3.5" fill="#10B981"/>
+                <text x="14" y="24" fill="#8F96A6" font-family="IBM Plex Mono" font-size="10">CRON */5</text>
+                <text x="14" y="46" fill="#EDEDEE" font-family="Space Grotesk" font-size="14" font-weight="600">Ingestor</text>
+                <text x="14" y="66" fill="#A9AFB9" font-family="IBM Plex Mono" font-size="10.5">USGS · NOAA · CSV</text>
+                <text id="af-stat-ingestor" x="14" y="88" fill="#F9572A" font-family="IBM Plex Mono" font-size="11">0 batches</text>
+              </g>
+
+              <!-- Node 2: Raw Staging -->
+              <g class="af-node" transform="translate(216, 36)">
+                <rect width="142" height="104" rx="10" fill="#0E1117" stroke="rgba(255,255,255,0.12)"/>
+                <circle cx="126" cy="18" r="3.5" fill="#10B981"/>
+                <text x="14" y="24" fill="#8F96A6" font-family="IBM Plex Mono" font-size="10">VOLUME</text>
+                <text x="14" y="46" fill="#EDEDEE" font-family="Space Grotesk" font-size="14" font-weight="600">Raw Staging</text>
+                <text x="14" y="66" fill="#A9AFB9" font-family="IBM Plex Mono" font-size="10.5">/staging/raw</text>
+                <text x="14" y="88" fill="#10B981" font-family="IBM Plex Mono" font-size="11">Untouched bytes</text>
+              </g>
+
+              <!-- Node 3: RabbitMQ Broker -->
+              <g class="af-node" transform="translate(410, 36)">
+                <rect width="142" height="104" rx="10" fill="#0E1117" stroke="rgba(249,87,42,0.45)"/>
+                <circle cx="126" cy="18" r="3.5" fill="#F9572A"/>
+                <text x="14" y="24" fill="#8F96A6" font-family="IBM Plex Mono" font-size="10">AMQP BROKER</text>
+                <text x="14" y="46" fill="#EDEDEE" font-family="Space Grotesk" font-size="14" font-weight="600">RabbitMQ</text>
+                <text x="14" y="66" fill="#A9AFB9" font-family="IBM Plex Mono" font-size="10.5">batches.raw</text>
+                <text id="af-stat-raw" x="14" y="88" fill="#F9572A" font-family="IBM Plex Mono" font-size="11">0 queued</text>
+              </g>
+
+              <!-- Node 4: 4x Worker Pool -->
+              <g class="af-node" transform="translate(604, 28)">
+                <rect width="162" height="120" rx="10" fill="#141821" stroke="rgba(249,87,42,0.55)"/>
+                <circle cx="146" cy="18" r="3.5" fill="#F9572A"/>
+                <text x="14" y="24" fill="#8F96A6" font-family="IBM Plex Mono" font-size="10">COMPETING POOL</text>
+                <text x="14" y="46" fill="#EDEDEE" font-family="Space Grotesk" font-size="14" font-weight="600">4× Workers</text>
+                <text x="14" y="66" fill="#A9AFB9" font-family="IBM Plex Mono" font-size="10.5">Validate · Dedupe</text>
+                <rect x="14" y="78" width="29" height="20" rx="4" fill="#0E1117" stroke="rgba(249,87,42,0.4)"/><text x="28.5" y="92" text-anchor="middle" fill="#EDEDEE" font-family="IBM Plex Mono" font-size="10">w1</text>
+                <rect x="49" y="78" width="29" height="20" rx="4" fill="#0E1117" stroke="rgba(249,87,42,0.4)"/><text x="63.5" y="92" text-anchor="middle" fill="#EDEDEE" font-family="IBM Plex Mono" font-size="10">w2</text>
+                <rect x="84" y="78" width="29" height="20" rx="4" fill="#0E1117" stroke="rgba(249,87,42,0.4)"/><text x="98.5" y="92" text-anchor="middle" fill="#EDEDEE" font-family="IBM Plex Mono" font-size="10">w3</text>
+                <rect x="119" y="78" width="29" height="20" rx="4" fill="#0E1117" stroke="rgba(249,87,42,0.4)"/><text x="133.5" y="92" text-anchor="middle" fill="#EDEDEE" font-family="IBM Plex Mono" font-size="10">w4</text>
+              </g>
+
+              <!-- Node 5A: PostgreSQL -->
+              <g class="af-node" transform="translate(826, 20)">
+                <rect width="134" height="68" rx="10" fill="#0E1117" stroke="rgba(16,185,129,0.4)"/>
+                <text x="12" y="22" fill="#8F96A6" font-family="IBM Plex Mono" font-size="9.5">IDEMPOTENT DB</text>
+                <text x="12" y="42" fill="#EDEDEE" font-family="Space Grotesk" font-size="13.5" font-weight="600">PostgreSQL</text>
+                <text id="af-stat-db" x="12" y="58" fill="#10B981" font-family="IBM Plex Mono" font-size="10.5">0 rows</text>
+              </g>
+
+              <!-- Node 5B: Redis Pub/Sub -->
+              <g class="af-node" transform="translate(826, 100)">
+                <rect width="134" height="64" rx="10" fill="#0E1117" stroke="rgba(16,185,129,0.4)"/>
+                <text x="12" y="22" fill="#8F96A6" font-family="IBM Plex Mono" font-size="9.5">PUB / SUB BUS</text>
+                <text x="12" y="42" fill="#EDEDEE" font-family="Space Grotesk" font-size="13.5" font-weight="600">Redis</text>
+                <text x="12" y="56" fill="#A9AFB9" font-family="IBM Plex Mono" font-size="10">kronos:updates</text>
+              </g>
+
+              <!-- Node 6: WebSocket UI -->
+              <g class="af-node" transform="translate(1004, 48)">
+                <rect width="102" height="88" rx="10" fill="#0E1117" stroke="rgba(255,255,255,0.16)"/>
+                <circle cx="88" cy="16" r="3.5" fill="#10B981"/>
+                <text x="12" y="26" fill="#8F96A6" font-family="IBM Plex Mono" font-size="9.5">REALTIME</text>
+                <text x="12" y="48" fill="#EDEDEE" font-family="Space Grotesk" font-size="13" font-weight="600">WS UI</text>
+                <text id="af-stat-ws" x="12" y="70" fill="#10B981" font-family="IBM Plex Mono" font-size="10.5">0 pushes</text>
+              </g>
+
+              <!-- Dead-Letter Queue Node -->
+              <g class="af-node" transform="translate(308, 190)">
+                <rect width="246" height="68" rx="10" fill="#140D10" stroke="rgba(239,68,68,0.5)"/>
+                <circle cx="230" cy="18" r="3.5" fill="#EF4444"/>
+                <text x="14" y="24" fill="#EF4444" font-family="IBM Plex Mono" font-size="10">DEAD-LETTER QUEUE (RETRIES ≥ 3)</text>
+                <text x="14" y="44" fill="#EDEDEE" font-family="Space Grotesk" font-size="13.5" font-weight="600">batches.dlx → batches.dlq</text>
+                <text id="af-stat-dlq" x="14" y="59" fill="#EF4444" font-family="IBM Plex Mono" font-size="10.5">0 failed batches</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+
         <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Batch execution ledger</h2>
+              <p class="card-sub">Per-batch worker assignment, row counts, retry state, and DLQ diagnostics</p>
+            </div>
+          </div>
           <div class="table-scroll">
             <table class="telemetry-table">
               <thead>
@@ -714,49 +860,109 @@
         </div>
       </section>
 
-      <!-- ================= VIEW 5: RABBITMQ BROKER ================= -->
+      <!-- ================= VIEW 5: PROPER RABBITMQ BROKER OPERATIONS PAGE ================= -->
       <section class="view-pane" id="view-rabbitmq">
         <div class="view-header">
           <div>
-            <h1 class="view-title">RabbitMQ // Queues &amp; DLQ</h1>
-            <p class="view-sub">Live broker topology, consumer prefetch, and dead-letter inspection</p>
+            <h1 class="view-title">RabbitMQ broker operations</h1>
+            <p class="view-sub">Durable AMQP queues, exchange bindings, consumer prefetch, and dead-letter inspection</p>
           </div>
-          <a href="http://localhost:15672" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">
-            <span>External RabbitMQ (:15672)</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-          </a>
+          <div class="view-actions">
+            <button type="button" class="btn btn-ember" id="btn-rmq-burst">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>Publish 12 batches</span>
+            </button>
+            <button type="button" class="btn btn-glass" id="btn-rmq-inject">
+              <span>Inject corrupt batch</span>
+            </button>
+            <a href="http://localhost:15672" target="_blank" rel="noopener noreferrer" class="btn btn-quiet">
+              <span>Management UI (:15672) ↗</span>
+            </a>
+          </div>
         </div>
 
         <div class="kpi-row">
           <article class="kpi-card">
-            <div class="kpi-head"><span class="kpi-label">batches.raw depth</span></div>
+            <div class="kpi-head"><span class="kpi-label">batches.raw depth</span><span class="kpi-delta mono">Durable</span></div>
             <div class="kpi-value mono" id="rmq-raw-depth">0</div>
-            <div class="kpi-sub">Durable work queue</div>
+            <div class="kpi-sub">Ready for competing workers</div>
           </article>
           <article class="kpi-card">
-            <div class="kpi-head"><span class="kpi-label">batches.dlq depth</span></div>
+            <div class="kpi-head"><span class="kpi-label">batches.dlq depth</span><span class="kpi-delta mono">DLX</span></div>
             <div class="kpi-value mono" id="rmq-dlq-depth">0</div>
-            <div class="kpi-sub">Dead-letter exchange</div>
+            <div class="kpi-sub">Routed after 3 failed retries</div>
           </article>
           <article class="kpi-card">
-            <div class="kpi-head"><span class="kpi-label">Active consumers</span></div>
+            <div class="kpi-head"><span class="kpi-label">Active consumers</span><span class="kpi-delta mono">Prefetch 1</span></div>
             <div class="kpi-value mono" id="rmq-consumers">4</div>
-            <div class="kpi-sub">prefetch_count = 1</div>
+            <div class="kpi-sub">worker-1 through worker-4</div>
           </article>
           <article class="kpi-card">
-            <div class="kpi-head"><span class="kpi-label">Manual acks committed</span></div>
+            <div class="kpi-head"><span class="kpi-label">Manual acks</span><span class="kpi-delta mono">Post-commit</span></div>
             <div class="kpi-value mono" id="rmq-acked">0</div>
-            <div class="kpi-sub">Acked strictly post-DB commit</div>
+            <div class="kpi-sub">Zero message loss on SIGKILL</div>
+          </article>
+        </div>
+
+        <!-- 2-Column Broker Topology & Queue Specifications -->
+        <div class="rmq-grid">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Exchange &amp; queue bindings</h2>
+                <p class="card-sub">Live AMQP routing topology for normal and dead-letter deliveries</p>
+              </div>
+            </div>
+            <div class="rmq-bindings">
+              <div class="rmq-bind-row">
+                <div>
+                  <div class="rmq-bind-title mono">default exchange → batches.raw</div>
+                  <div class="rmq-bind-sub">delivery_mode=2 (persistent) · basic_qos(prefetch_count=1)</div>
+                </div>
+                <span class="severity-badge sev-moderate">ACTIVE</span>
+              </div>
+              <div class="rmq-bind-row">
+                <div>
+                  <div class="rmq-bind-title mono">batches.dlx (direct) → batches.dlq</div>
+                  <div class="rmq-bind-sub">routing_key=batches.dlq · x-retry-count ≥ 3</div>
+                </div>
+                <span class="severity-badge sev-critical" id="rmq-dlq-bind-badge">0 MSG</span>
+              </div>
+              <div class="rmq-bind-row">
+                <div>
+                  <div class="rmq-bind-title mono">rabbitmq_prometheus (:15692/metrics)</div>
+                  <div class="rmq-bind-sub">Scraped every 15s by Prometheus for QueueBacklog &amp; DeadLetterGrowing</div>
+                </div>
+                <span class="severity-badge sev-low">EXPORTER</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Consumer channels</h2>
+                <p class="card-sub">Per-worker delivery and acknowledgment stats</p>
+              </div>
+            </div>
+            <table class="telemetry-table">
+              <thead>
+                <tr><th>Consumer</th><th class="num">Acked</th><th class="num">Failed</th><th class="num">Rows</th></tr>
+              </thead>
+              <tbody id="rmq-workers-tbody">
+                <tr class="empty-row"><td colspan="4">Loading consumer stats</td></tr>
+              </tbody>
+            </table>
           </article>
         </div>
 
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Dead-letter queue messages (batches.dlq)</h2>
-              <p class="card-sub">Payloads routed via batches.dlx after exhausting 3 automatic retries</p>
+              <h2 class="card-title">Dead-letter queue inspector (batches.dlq)</h2>
+              <p class="card-sub">Quarantined payloads with full validation error trace</p>
             </div>
-            <button type="button" class="btn btn-quiet" id="btn-rmq-inject">Inject bad batch</button>
+            <span class="mono muted" id="rmq-dlq-count-label">0 messages</span>
           </div>
           <div class="dlq-list" id="rmq-dlq-list">
             <div class="empty-state">No dead-letter messages in batches.dlq</div>
@@ -769,6 +975,6 @@
   <!-- Zero-Shift Floating Toast -->
   <div class="toast-slot" id="toast-slot" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/app.js?v=6"></script>
+  <script type="module" src="/app.js?v=7"></script>
 </body>
 </html>
