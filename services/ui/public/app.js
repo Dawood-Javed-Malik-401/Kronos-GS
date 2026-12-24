@@ -262,13 +262,25 @@ function wrapLon(lon) {
   return ((((lon + 180) % 360) + 360) % 360) - 180;
 }
 
+function pointInPoly(lon, lat, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    const intersect = ((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-9) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
 function precomputeWorldDots() {
   const dots = [];
-  for (let lon = -176; lon <= 176; lon += 4.5) {
-    for (let lat = -56; lat <= 74; lat += 4.5) {
+  const closedPolys = GLOBE_POLYLINES.filter((p) => p.length >= 4);
+  for (let lon = -176; lon <= 176; lon += 2.8) {
+    for (let lat = -56; lat <= 78; lat += 2.8) {
       let inside = false;
-      for (const [x1, x2, y1, y2] of LAND_BOXES) {
-        if (lon >= x1 && lon <= x2 && lat >= y1 && lat <= y2) {
+      for (const poly of closedPolys) {
+        if (pointInPoly(lon, lat, poly)) {
           inside = true;
           break;
         }
@@ -515,57 +527,106 @@ function initHazardMap() {
         }
         mapState.projectedNodes = pts;
       } else {
-        // ---- 60fps 2D DOTTED-MATRIX WORLD MAP (Ref 2) ----
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+        // ---- 60fps 2D HIGH-CRAFT TACTICAL WORLD MAP (Ref 1 + Ref 2) ----
+        // Subtle graticule & Equator/Prime Meridian
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
         ctx.lineWidth = 1;
         for (let lat = -30; lat <= 60; lat += 30) {
           const [, y] = to2DScreen(0, lat, w, h);
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-        }
-
-        ctx.fillStyle = "rgba(161, 166, 179, 0.24)";
-        const dotR = Math.max(1.1, Math.min(2.1, 1.35 * Math.sqrt(mapState.zoom)));
-        for (const [lon, lat] of mapState.dots) {
-          const [x, y] = to2DScreen(lon, lat, w, h);
-          if (x < -4 || x > w + 4 || y < -4 || y > h + 4) continue;
-          ctx.fillRect(x - dotR / 2, y - dotR / 2, dotR, dotR);
-        }
-
-        const pts = geoEvents.map((ev) => {
-          const [x, y] = to2DScreen(Number(ev.lon), Number(ev.lat), w, h);
-          return { x, y, ev, r: ev.hazard_level === "CRITICAL" ? 11 : ev.hazard_level === "HIGH" ? 8 : 5 };
-        });
-        mapState.projectedNodes = pts;
-
-        if (pts.length > 1) {
-          ctx.strokeStyle = "rgba(249, 87, 42, 0.14)";
-          ctx.lineWidth = 0.9;
           ctx.beginPath();
-          for (let i = 0; i < Math.min(pts.length - 1, 14); i++) {
-            ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+          if (lat === 0) ctx.setLineDash([4, 4]); else ctx.setLineDash([]);
+          ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        for (let lon = -120; lon <= 120; lon += 60) {
+          const [x] = to2DScreen(lon, 0, w, h);
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+
+        // Crisp continental silhouettes + subtle coastline stroke (Ref 1)
+        ctx.fillStyle = "#171C26";
+        ctx.strokeStyle = "rgba(169, 177, 192, 0.24)";
+        ctx.lineWidth = 1;
+        for (const poly of GLOBE_POLYLINES) {
+          ctx.beginPath();
+          poly.forEach(([lon, lat], idx) => {
+            const [x, y] = to2DScreen(lon, lat, w, h);
+            if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          if (poly.length >= 4 && poly[0][0] === poly[poly.length - 1][0] && poly[0][1] === poly[poly.length - 1][1]) {
+            ctx.closePath();
+            ctx.fill();
           }
           ctx.stroke();
         }
 
+        // Fine halftone dot-matrix texture inside real continents (Ref 2)
+        ctx.fillStyle = "rgba(203, 213, 225, 0.22)";
+        const dotR = Math.max(0.85, Math.min(1.5, 0.95 * Math.sqrt(mapState.zoom)));
+        ctx.beginPath();
+        for (const [lon, lat] of mapState.dots) {
+          const [x, y] = to2DScreen(lon, lat, w, h);
+          if (x < -4 || x > w + 4 || y < -4 || y > h + 4) continue;
+          ctx.moveTo(x + dotR, y);
+          ctx.arc(x, y, dotR, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        const pts = geoEvents.map((ev) => {
+          const [x, y] = to2DScreen(Number(ev.lon), Number(ev.lat), w, h);
+          return { x, y, ev, r: ev.hazard_level === "CRITICAL" ? 9.5 : ev.hazard_level === "HIGH" ? 7 : 3.8 };
+        });
+        mapState.projectedNodes = pts;
+
+        // Curved telemetry arcs between top high-severity epicenters (Ref 2)
+        const majorPts = pts.filter((p) => p.ev.alert_triggered).slice(0, 8);
+        if (majorPts.length > 1) {
+          ctx.strokeStyle = "rgba(249, 87, 42, 0.22)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 4]);
+          for (let i = 0; i < majorPts.length - 1; i++) {
+            const a = majorPts[i], b = majorPts[i + 1];
+            const mx = (a.x + b.x) / 2;
+            const my = Math.min(a.y, b.y) - Math.min(48, Math.hypot(b.x - a.x, b.y - a.y) * 0.18);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.quadraticCurveTo(mx, my, b.x, b.y);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+        }
+
+        // Crisp concentric epicenter ripples & magnitude cores
         for (const node of pts) {
           if (node.x < -20 || node.x > w + 20 || node.y < -20 || node.y > h + 20) continue;
           const isCrit = node.ev.hazard_level === "CRITICAL", isHigh = node.ev.hazard_level === "HIGH";
           const col = isCrit ? "239, 68, 68" : "249, 87, 42";
-          ctx.beginPath();
-          ctx.arc(node.x, node.y, node.r * (isCrit || isHigh ? 2.4 + pulse * 1.1 : 1.9), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${col}, ${isCrit || isHigh ? 0.12 * (1 - pulse * 0.5) : 0.1})`;
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(node.x, node.y, node.r * 1.45, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${col}, 0.22)`;
-          ctx.fill();
+
+          if (isCrit || isHigh) {
+            const waveR = node.r * (1.8 + pulse * 1.4);
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, waveR, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${col}, ${(1 - pulse) * 0.6})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, node.r * 1.55, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${col}, 0.16)`;
+            ctx.fill();
+          }
+
           ctx.beginPath();
           ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
           ctx.fillStyle = `rgb(${col})`;
           ctx.fill();
-          if (node.r >= 8) {
+          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = "rgba(10, 11, 13, 0.85)";
+          ctx.stroke();
+
+          if (node.r >= 7) {
             ctx.fillStyle = "#FFFFFF";
-            ctx.font = "500 8.5px 'JetBrains Mono', monospace";
+            ctx.font = "500 8px 'IBM Plex Mono', monospace";
             ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText(Number(node.ev.magnitude_or_index).toFixed(1), node.x, node.y + 0.5);
           }
