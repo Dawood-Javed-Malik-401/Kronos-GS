@@ -1131,6 +1131,248 @@ function renderObservability() {
     : `<div class="empty-state">No dead-letter messages in batches.dlq</div>`;
 }
 
+/* ================= STANDALONE LIVE TELEMETRY FALLBACK (VERCEL STATIC MODE) ================= */
+const standalone = {
+  active: false,
+  initialized: false,
+  events: [],
+  batches: [],
+  dlq: [],
+  workerCounts: { "worker-1": 4, "worker-2": 3, "worker-3": 3, "worker-4": 2 },
+  workerRows: { "worker-1": 0, "worker-2": 0, "worker-3": 0, "worker-4": 0 },
+  workerFailed: { "worker-1": 0, "worker-2": 0, "worker-3": 0, "worker-4": 0 },
+};
+
+function classifyLocal(source, val) {
+  if (source === "noaa" || source === "csv_space") {
+    if (val >= 7) return ["CRITICAL", true];
+    if (val >= 5) return ["HIGH", true];
+    if (val >= 3) return ["MODERATE", false];
+    return ["LOW", false];
+  }
+  if (val >= 6) return ["CRITICAL", true];
+  if (val >= 4.5) return ["HIGH", true];
+  if (val >= 2.5) return ["MODERATE", false];
+  return ["LOW", false];
+}
+
+function matchesRegionClient(ev, key) {
+  if (!key || key === "all") return true;
+  if (key === "global_orbital") return isSpaceSource(ev.source);
+  const lat = ev.lat !== null && ev.lat !== undefined ? Number(ev.lat) : null;
+  const lon = ev.lon !== null && ev.lon !== undefined ? Number(ev.lon) : null;
+  const r = String(ev.region || "").toLowerCase();
+  if (key === "southeast_asia") return (lat !== null && lat >= -11 && lat <= 28 && lon >= 92 && lon <= 142) || /indonesia|philippines|sumatra|java|banda|taiwan|myanmar|timor|sulawesi/.test(r);
+  if (key === "north_america") return (lat !== null && lat >= 14 && lat <= 72 && lon >= -168 && lon <= -52) || /california|, ca|alaska|hawaii|nevada|texas|oklahoma|mexico|canada|puerto rico|aleutian/.test(r);
+  if (key === "east_asia_pacific") return (lat !== null && lat >= -48 && lat <= 60 && (lon >= 120 || lon <= -160)) || /japan|sendai|kuril|kamchatka|kermadec|vanuatu|tonga|fiji|new zealand|papua/.test(r);
+  if (key === "south_america") return (lat !== null && lat >= -58 && lat <= 13 && lon >= -82 && lon <= -34) || /chile|peru|argentina|colombia|ecuador|bolivia|sandwich/.test(r);
+  if (key === "europe_mediterranean") return (lat !== null && lat >= 34 && lat <= 71 && lon >= -25 && lon <= 45) || /iceland|greece|crete|turkey|italy|spain|portugal|mediterranean/.test(r);
+  return true;
+}
+
+function syncStandaloneState() {
+  const all = standalone.events;
+  const scoped = all.filter((e) => matchesRegionClient(e, state.regionFilter));
+  state.allEventsGlobal = all;
+  state.events = scoped.slice(0, 80);
+  state.batches = standalone.batches.slice(0, 25);
+
+  const seismicScoped = scoped.filter((e) => !isSpaceSource(e.source));
+  const maxSeis = seismicScoped.length
+    ? seismicScoped.reduce((a, b) => (b.magnitude_or_index > a.magnitude_or_index ? b : a))
+    : null;
+  const spaceAll = all.filter((e) => isSpaceSource(e.source));
+  const latestKp = spaceAll[0] || null;
+  const kpVal = latestKp ? Number(latestKp.magnitude_or_index) : null;
+  const kpScale = kpVal === null ? "No reading" : kpVal >= 7 ? "G3+ severe storm" : kpVal >= 5 ? "G1-G2 geomagnetic storm" : kpVal >= 4 ? "Active magnetosphere" : "Quiet field";
+
+  const doneCount = standalone.batches.filter((b) => b.status === "done").length;
+  const failCount = standalone.batches.filter((b) => b.status === "failed").length;
+
+  state.stats = {
+    total_events: scoped.length,
+    active_alerts: scoped.filter((e) => e.alert_triggered).length,
+    critical_alerts: scoped.filter((e) => e.hazard_level === "CRITICAL").length,
+    high_alerts: scoped.filter((e) => e.hazard_level === "HIGH").length,
+    batches_done: doneCount,
+    batches_failed: failCount,
+    batches_active: 0,
+    batches_total: standalone.batches.length,
+    max_seismic: maxSeis,
+    latest_kp: { value: kpVal, scale: kpScale, observed_at: latestKp?.observed_at || null },
+    ws_clients: 1,
+  };
+
+  const sourceCounts = {};
+  for (const e of all) sourceCounts[e.source] = (sourceCounts[e.source] || 0) + 1;
+
+  state.obs = {
+    workers_online: 4,
+    queue_depth_raw: 0,
+    queue_depth_dlq: standalone.dlq.length,
+    batches_done: doneCount,
+    batches_failed: failCount,
+    total_rows: all.length,
+    per_worker: ["worker-1", "worker-2", "worker-3", "worker-4"].map((id) => ({
+      worker_id: id,
+      done: standalone.workerCounts[id],
+      failed: standalone.workerFailed[id],
+      rows: standalone.workerRows[id],
+    })),
+    per_source: Object.entries(sourceCounts)
+      .map(([source, rows]) => ({ source, rows }))
+      .sort((a, b) => b.rows - a.rows),
+    alerts: [
+      { name: "WorkerDown", rule: "workers_online < 4", state: "OK" },
+      { name: "QueueBacklog", rule: "batches.raw > 20", state: "OK" },
+      { name: "DeadLetterGrowing", rule: "batches.dlq > 0", state: standalone.dlq.length > 0 ? "FIRING" : "OK" },
+    ],
+    dlq_messages: standalone.dlq.slice(0, 20),
+  };
+}
+
+async function initStandaloneTelemetry() {
+  standalone.active = true;
+  if (standalone.initialized) {
+    syncStandaloneState();
+    return;
+  }
+  standalone.initialized = true;
+  const nowIso = new Date().toISOString().slice(0, 19) + "Z";
+  const dateTag = nowIso.slice(0, 10).replace(/-/g, "");
+  const usgsBatch = `b-${dateTag}-usgs0001`;
+  const noaaBatch = `b-${dateTag}-noaa0002`;
+
+  const [usgsRes, noaaRes] = await Promise.allSettled([
+    fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson").then((r) => r.json()),
+    fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json").then((r) => r.json()),
+  ]);
+
+  let usgsRows = 0;
+  if (usgsRes.status === "fulfilled" && Array.isArray(usgsRes.value?.features)) {
+    for (const f of usgsRes.value.features.slice(0, 120)) {
+      const mag = f.properties?.mag;
+      const t = f.properties?.time;
+      const coords = f.geometry?.coordinates || [];
+      if (mag === null || mag === undefined || !t) continue;
+      const magVal = Math.max(0, Number(mag));
+      const [lvl, alert] = classifyLocal("usgs", magVal);
+      standalone.events.push({
+        event_key: String(f.id),
+        source: "usgs",
+        observed_at: new Date(t).toISOString().slice(0, 19) + "Z",
+        region: f.properties?.place || "Global Seismic Network",
+        lat: coords[1] ?? null,
+        lon: coords[0] ?? null,
+        magnitude_or_index: Number(magVal.toFixed(2)),
+        depth_km: Number(Math.max(0, coords[2] || 0).toFixed(1)),
+        hazard_level: lvl,
+        alert_triggered: alert,
+        batch_id: usgsBatch,
+      });
+      usgsRows++;
+    }
+    standalone.batches.unshift({ batch_id: usgsBatch, source: "usgs", status: "done", worker_id: "worker-1", retry_count: 0, rows_written: usgsRows, last_error: null, updated_at: nowIso });
+    standalone.workerRows["worker-1"] += usgsRows;
+  }
+
+  let noaaRows = 0;
+  if (noaaRes.status === "fulfilled" && Array.isArray(noaaRes.value) && noaaRes.value.length > 1) {
+    const rows = noaaRes.value.slice(1).slice(-48);
+    for (const row of rows) {
+      const ts = String(row[0] || "").replace(" ", "T") + "Z";
+      const kp = Number(row[1]);
+      if (Number.isNaN(kp)) continue;
+      const [lvl, alert] = classifyLocal("noaa", kp);
+      standalone.events.push({
+        event_key: `noaa-kp-${ts}`,
+        source: "noaa",
+        observed_at: ts.slice(0, 19) + "Z",
+        region: "Global Magnetosphere (NOAA SWPC)",
+        lat: null,
+        lon: null,
+        magnitude_or_index: Number(kp.toFixed(2)),
+        depth_km: 0,
+        hazard_level: lvl,
+        alert_triggered: alert,
+        batch_id: noaaBatch,
+      });
+      noaaRows++;
+    }
+    standalone.batches.unshift({ batch_id: noaaBatch, source: "noaa", status: "done", worker_id: "worker-2", retry_count: 0, rows_written: noaaRows, last_error: null, updated_at: nowIso });
+    standalone.workerRows["worker-2"] += noaaRows;
+  }
+
+  standalone.events.sort((a, b) => new Date(b.observed_at) - new Date(a.observed_at));
+  state.wsConnected = true;
+  state.pushCount += 2;
+  updateWsBadge();
+  setLoaderProgress(100, els.lstepWs);
+  setTimeout(dismissLoader, 160);
+  syncStandaloneState();
+}
+
+function runStandaloneBurst() {
+  const regions = [
+    ["42 km E of Sendai, Japan", 38.27, 141.35],
+    ["Southern Sumatra, Indonesia", -4.81, 102.64],
+    ["Mindanao, Philippines", 7.42, 126.51],
+    ["85 km SW of Coquimbo, Chile", -30.48, -71.92],
+    ["14 km WSW of Anchorage, Alaska", 61.17, -150.14],
+    ["Reykjanes Ridge, Iceland", 63.84, -22.41],
+    ["Kermadec Islands region", -29.41, -177.22],
+    ["29 km NNE of Hualien City, Taiwan", 24.22, 121.74],
+  ];
+  const now = Date.now();
+  const dateTag = new Date(now).toISOString().slice(0, 10).replace(/-/g, "");
+  for (let i = 0; i < 12; i++) {
+    const wId = `worker-${(i % 4) + 1}`;
+    const bId = `b-${dateTag}-${Math.random().toString(16).slice(2, 10)}`;
+    const ts = new Date(now - i * 4000).toISOString().slice(0, 19) + "Z";
+    for (let r = 0; r < 3; r++) {
+      const [reg, lat, lon] = regions[(i + r) % regions.length];
+      const mag = Number((2.4 + Math.random() * 4.3).toFixed(1));
+      const [lvl, alert] = classifyLocal("csv_seismic", mag);
+      standalone.events.unshift({
+        event_key: `burst-${bId}-${r}`,
+        source: "csv_seismic",
+        observed_at: ts,
+        region: reg,
+        lat: lat + (Math.random() - 0.5) * 0.6,
+        lon: lon + (Math.random() - 0.5) * 0.6,
+        magnitude_or_index: mag,
+        depth_km: Number((8 + Math.random() * 90).toFixed(1)),
+        hazard_level: lvl,
+        alert_triggered: alert,
+        batch_id: bId,
+      });
+    }
+    standalone.batches.unshift({ batch_id: bId, source: "csv", status: "done", worker_id: wId, retry_count: 0, rows_written: 3, last_error: null, updated_at: ts });
+    standalone.workerCounts[wId] += 1;
+    standalone.workerRows[wId] += 3;
+    if (i < 4) setTimeout(() => animateBatchProcessed({ batch_id: bId, rows_written: 3, worker_id: wId }), i * 180);
+  }
+  state.pushCount += 12;
+  updateWsBadge();
+  syncStandaloneState();
+  renderStats(); renderRegionBars(); renderActivityFeed(); renderTablesAndChart(); renderObservability();
+}
+
+function runStandaloneBadBatch() {
+  const nowIso = new Date().toISOString().slice(0, 19) + "Z";
+  const bId = `b-${nowIso.slice(0, 10).replace(/-/g, "")}-${Math.random().toString(16).slice(2, 10)}`;
+  const err = "Unparseable ISO-8601 timestamp: 'NOT-A-TIMESTAMP'";
+  standalone.batches.unshift({ batch_id: bId, source: "csv", status: "failed", worker_id: "worker-2", retry_count: 3, rows_written: 0, last_error: err, updated_at: nowIso });
+  standalone.dlq.unshift({ batch_id: bId, source: "csv", error: err, failed_at: nowIso });
+  standalone.workerFailed["worker-2"] += 1;
+  state.pushCount += 1;
+  updateWsBadge();
+  animateBatchFailed({ batch_id: bId });
+  syncStandaloneState();
+  renderStats(); renderActivityFeed(); renderTablesAndChart(); renderObservability();
+  return bId;
+}
+
 /* ================= DATA FETCH & WEBSOCKET ================= */
 async function fetchAllData() {
   const reg = encodeURIComponent(state.regionFilter);
@@ -1140,25 +1382,27 @@ async function fetchAllData() {
     ? "Deduplicated records committed to PostgreSQL and streamed over Redis"
     : `Filtered strictly to ${meta.label}`;
 
-  const [statsRes, eventsRes, allEventsRes, batchesRes, obsRes] = await Promise.all([
-    fetch(`/api/stats?region=${reg}`),
-    fetch(`/api/events?limit=80&source=all&region=${reg}`),
-    fetch("/api/events?limit=200&source=all&region=all"),
-    fetch("/api/batches?limit=25"),
-    fetch("/api/observability"),
-  ]);
-
-  if (statsRes.ok) state.stats = await statsRes.json();
-  if (eventsRes.ok) {
-    const d = await eventsRes.json();
-    state.events = d.events || [];
+  if (standalone.active) {
+    await initStandaloneTelemetry();
+  } else {
+    try {
+      const statsRes = await fetch(`/api/stats?region=${reg}`);
+      if (!statsRes.ok) throw new Error(`HTTP ${statsRes.status}`);
+      const [eventsRes, allEventsRes, batchesRes, obsRes] = await Promise.all([
+        fetch(`/api/events?limit=80&source=all&region=${reg}`),
+        fetch("/api/events?limit=200&source=all&region=all"),
+        fetch("/api/batches?limit=25"),
+        fetch("/api/observability"),
+      ]);
+      state.stats = await statsRes.json();
+      if (eventsRes.ok) state.events = (await eventsRes.json()).events || [];
+      if (allEventsRes.ok) state.allEventsGlobal = (await allEventsRes.json()).events || [];
+      if (batchesRes.ok) state.batches = (await batchesRes.json()).batches || [];
+      if (obsRes.ok) state.obs = await obsRes.json();
+    } catch {
+      await initStandaloneTelemetry();
+    }
   }
-  if (allEventsRes && allEventsRes.ok) {
-    const d = await allEventsRes.json();
-    state.allEventsGlobal = d.events || [];
-  }
-  if (batchesRes.ok) state.batches = (await batchesRes.json()).batches || [];
-  if (obsRes.ok) state.obs = await obsRes.json();
 
   setLoaderProgress(70, els.lstepApi);
   setLoaderProgress(88, els.lstepWorkers);
@@ -1174,13 +1418,14 @@ async function fetchAllData() {
 function updateWsBadge() {
   els.wsDot.className = "status-dot";
   if (state.paused) { els.wsDot.classList.add("is-paused"); els.wsLabel.textContent = "Paused"; }
-  else if (state.wsConnected) { els.wsDot.classList.add("is-live"); els.wsLabel.textContent = "WS live"; }
+  else if (state.wsConnected) { els.wsDot.classList.add("is-live"); els.wsLabel.textContent = standalone.active ? "Live feed" : "WS live"; }
   else { els.wsDot.classList.add("is-offline"); els.wsLabel.textContent = "Offline"; }
   els.wsPushes.textContent = String(state.pushCount);
   els.pipeStatWs.textContent = `${state.pushCount} pushes`;
 }
 
 function connectWebSocket() {
+  if (standalone.active) return;
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
   const ws = new WebSocket(`${proto}//${window.location.host}/ws/live`);
   state.ws = ws;
@@ -1204,6 +1449,7 @@ function connectWebSocket() {
     await fetchAllData();
   });
   ws.addEventListener("close", () => {
+    if (standalone.active) return;
     state.wsConnected = false;
     updateWsBadge();
     clearTimeout(state.reconnectTimer);
@@ -1413,6 +1659,11 @@ function bindEvents() {
   const doBurst = (btn, e) => {
     addRipple(btn, e);
     runActionButton(btn, "Queuing 12...", "12 queued", async () => {
+      if (standalone.active) {
+        runStandaloneBurst();
+        showToast("Queued 12 telemetry batches to batches.raw");
+        return;
+      }
       const r = await fetch("/api/demo/burst?count=12", { method: "POST" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       showToast("Queued 12 telemetry batches to batches.raw");
@@ -1425,6 +1676,11 @@ function bindEvents() {
   const doBadBatch = (btn, e) => {
     addRipple(btn, e);
     runActionButton(btn, "", "", async () => {
+      if (standalone.active) {
+        const bId = runStandaloneBadBatch();
+        showToast(`Batch ${bId} routed to batches.dlq after 3 retries`, true);
+        return;
+      }
       const r = await fetch("/api/demo/bad-batch", { method: "POST" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d = await r.json();
