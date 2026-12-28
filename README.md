@@ -49,5 +49,6 @@ curl -X POST "http://localhost:8000/api/demo/bad-batch"
 
 ### 5. Decoupling
 Pause workers (`docker compose stop worker`) while ingestion continues writing raw payloads to `/staging` and queuing messages in RabbitMQ; the UI remains online and responsive. Resume with `docker compose up -d --scale worker=4` to drain the backlog.
+
 MUHAMMAD ABDULLAH HANIF 2025-AI-421
 DAWOOD JAVED MALIK 2025-AI-401
