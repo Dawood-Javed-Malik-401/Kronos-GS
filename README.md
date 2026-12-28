@@ -1,5 +1,8 @@
 # KRONOS-GS — Geophysical & Space Telemetry Pipeline
 
+AUTHORS: MUHAMMAD ABDULLAH HANIF 2025-AI-421  
+         DAWOOD JAVED MALIK 2025-AI-401
+
 Event-driven, fault-tolerant data engineering pipeline that ingests live global seismic events (USGS), solar/space weather telemetry (NOAA SWPC), and drop-in local CSV hazard bulletins, preserves raw payloads in staging, transforms batches across scaled RabbitMQ workers, commits deduplicated records idempotently to PostgreSQL, broadcasts real-time updates via Redis Pub/Sub and WebSockets, and exposes full observability in Prometheus and auto-provisioned Grafana.
 
 ## Quick Start (Single Command)
@@ -50,6 +53,4 @@ curl -X POST "http://localhost:8000/api/demo/bad-batch"
 ### 5. Decoupling
 Pause workers (`docker compose stop worker`) while ingestion continues writing raw payloads to `/staging` and queuing messages in RabbitMQ; the UI remains online and responsive. Resume with `docker compose up -d --scale worker=4` to drain the backlog.
 
-MUHAMMAD ABDULLAH HANIF 2025-AI-421  
 
-DAWOOD JAVED MALIK 2025-AI-401
