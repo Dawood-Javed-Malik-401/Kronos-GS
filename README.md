@@ -1,6 +1,6 @@
 # KRONOS-GS — Geophysical & Space Telemetry Pipeline
 
-AUTHORS: MUHAMMAD ABDULLAH HANIF 2025-AI-421  
+AUTHORS: MUHAMMAD ABDULLAH HANIF 2025-AI-421,  
          DAWOOD JAVED MALIK 2025-AI-401
 
 Event-driven, fault-tolerant data engineering pipeline that ingests live global seismic events (USGS), solar/space weather telemetry (NOAA SWPC), and drop-in local CSV hazard bulletins, preserves raw payloads in staging, transforms batches across scaled RabbitMQ workers, commits deduplicated records idempotently to PostgreSQL, broadcasts real-time updates via Redis Pub/Sub and WebSockets, and exposes full observability in Prometheus and auto-provisioned Grafana.
